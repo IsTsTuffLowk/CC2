@@ -1,0 +1,2958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Coin Clipper Ultimate</title>
+<style>
+/* ========== ROOT VARIABLES ========== */
+:root {
+  --bg-dark: #0a0e1a;
+  --bg-card: #1a1f35;
+  --bg-card-hover: #252a45;
+  --text-primary: #e8eaf0;
+  --text-secondary: #9ca3bc;
+  --accent-gold: #fbbf24;
+  --accent-green: #10b981;
+  --accent-red: #ef4444;
+  --accent-blue: #3b82f6;
+  --accent-purple: #a78bfa;
+  --accent-gem: #e879f9;
+  --accent-market: #06b6d4;
+  --accent-chaos: #f97316;
+  --border: rgba(255, 255, 255, 0.1);
+  --shadow: rgba(0, 0, 0, 0.3);
+}
+
+/* ========== LIGHT MODE ========== */
+body.light-mode {
+  --bg-dark: #f5f5f5;
+  --bg-card: #ffffff;
+  --bg-card-hover: #e8e8e8;
+  --text-primary: #1a1a1a;
+  --text-secondary: #666666;
+  --border: rgba(0, 0, 0, 0.1);
+  --shadow: rgba(0, 0, 0, 0.1);
+}
+
+/* ========== GLOBAL RESET ========== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ========== BODY & CONTAINER (9:16 RATIO) ========== */
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg-dark);
+  color: var(--text-primary);
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: fixed;
+  top: 0;
+  left: 0;
+}
+
+.game-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  max-width: 56.25vh; /* 9:16 aspect ratio */
+  max-height: 177.78vw;
+  aspect-ratio: 9/16;
+  background: var(--bg-dark);
+  position: relative;
+  overflow: hidden;
+}
+
+/* ========== TOP BAR ========== */
+.top-bar {
+  background: var(--bg-card);
+  border-bottom: 2px solid var(--border);
+  padding: 6px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px var(--shadow);
+  z-index: 100;
+}
+
+.top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  flex: 1;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.stat-label {
+  font-size: 8px;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  font-weight: 600;
+}
+
+.stat-value {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-value.gem { color: var(--accent-gem); }
+.stat-value.reincarnate { color: var(--accent-purple); }
+.stat-value.green { color: var(--accent-green); }
+
+.top-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.icon-btn {
+  width: 32px;
+  height: 32px;
+  background: var(--bg-dark);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-btn:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--accent-gold);
+}
+
+.icon-btn:active {
+  transform: scale(0.9);
+}
+
+.multiplier-selector {
+  display: flex;
+  gap: 3px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 6px;
+  padding: 3px;
+  border: 1px solid var(--border);
+}
+
+.mult-btn {
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-dark);
+  color: var(--text-secondary);
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.mult-btn.active {
+  background: var(--accent-gold);
+  color: var(--bg-dark);
+  border-color: var(--accent-gold);
+}
+
+.mult-btn:hover:not(.active) {
+  background: var(--bg-card-hover);
+  border-color: var(--accent-gold);
+}
+
+/* ========== COIN SECTION ========== */
+.coin-section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  position: relative;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  padding: 15px;
+  min-height: 200px;
+}
+
+.coin-section.panel-open {
+  flex: 0.4;
+  min-height: 120px;
+}
+
+.coin {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+  background: radial-gradient(ellipse at 30% 30%, rgba(255, 255, 255, 0.3), transparent 50%),
+              radial-gradient(ellipse at center, #8b7355 0%, #6b5d4f 40%, #4a3f35 100%);
+  box-shadow: 0 0 0 6px rgba(139, 115, 85, 0.3),
+              inset 0 -10px 18px rgba(0, 0, 0, 0.4),
+              inset 0 5px 18px rgba(255, 255, 255, 0.2),
+              0 12px 35px rgba(0, 0, 0, 0.5);
+  transition: transform 0.1s, width 0.4s, height 0.4s;
+}
+
+.coin-section.panel-open .coin {
+  width: 110px;
+  height: 110px;
+}
+
+.coin::before {
+  content: '';
+  position: absolute;
+  inset: 10px;
+  border-radius: 50%;
+  border: 3px solid rgba(139, 115, 85, 0.25);
+  box-shadow: inset 0 0 20px rgba(139, 115, 85, 0.15);
+}
+
+.coin:active {
+  transform: scale(0.92);
+}
+
+.coin-symbol {
+  font-size: 70px;
+  font-weight: 900;
+  color: rgba(255, 215, 150, 1);
+  text-shadow: 0 4px 8px rgba(0, 0, 0, 0.7),
+               0 0 35px rgba(139, 115, 85, 0.4),
+               2px 2px 0 rgba(74, 63, 53, 0.6);
+  z-index: 2;
+  font-family: Georgia, serif;
+  transition: font-size 0.4s;
+}
+
+.coin-section.panel-open .coin-symbol {
+  font-size: 50px;
+}
+
+/* Material coin styles */
+.coin.mat-wood {
+  background: radial-gradient(ellipse at 30% 30%, rgba(255, 255, 255, 0.25), transparent 50%),
+              radial-gradient(ellipse at center, #8B4513 0%, #654321 100%);
+  box-shadow: 0 0 0 6px rgba(139, 69, 19, 0.3),
+              inset 0 -10px 18px rgba(0, 0, 0, 0.4),
+              inset 0 5px 18px rgba(205, 127, 50, 0.2),
+              0 12px 35px rgba(139, 69, 19, 0.3);
+}
+
+.coin.mat-stone {
+  background: radial-gradient(ellipse at 30% 30%, rgba(255, 255, 255, 0.25), transparent 50%),
+              radial-gradient(ellipse at center, #708090 0%, #556573 100%);
+  box-shadow: 0 0 0 6px rgba(112, 128, 144, 0.3),
+              inset 0 -10px 18px rgba(0, 0, 0, 0.4),
+              inset 0 5px 18px rgba(176, 196, 222, 0.2),
+              0 12px 35px rgba(112, 128, 144, 0.3);
+}
+
+.coin.mat-bronze {
+  background: radial-gradient(ellipse at 30% 30%, rgba(255, 255, 255, 0.3), transparent 50%),
+              radial-gradient(ellipse at center, #CD7F32 0%, #A0522D 100%);
+  box-shadow: 0 0 0 6px rgba(205, 127, 50, 0.3),
+              inset 0 -10px 18px rgba(0, 0, 0, 0.4),
+              inset 0 5px 18px rgba(255, 165, 0, 0.3),
+              0 12px 35px rgba(205, 127, 50, 0.4);
+}
+
+.coin.mat-silver {
+  background: radial-gradient(ellipse at 30% 30%, rgba(255, 255, 255, 0.4), transparent 50%),
+              radial-gradient(ellipse at center, #C0C0C0 0%, #A8A8A8 100%);
+  box-shadow: 0 0 0 6px rgba(192, 192, 192, 0.4),
+              inset 0 -10px 18px rgba(0, 0, 0, 0.3),
+              inset 0 5px 18px rgba(255, 255, 255, 0.4),
+              0 12px 35px rgba(192, 192, 192, 0.5);
+}
+
+.coin.mat-gold {
+  background: radial-gradient(ellipse at 30% 30%, rgba(255, 255, 255, 0.4), transparent 50%),
+              radial-gradient(ellipse at center, #FFD700 0%, #FFA500 100%);
+  box-shadow: 0 0 0 6px rgba(255, 215, 0, 0.4),
+              inset 0 -10px 18px rgba(0, 0, 0, 0.3),
+              inset 0 5px 18px rgba(255, 255, 255, 0.4),
+              0 12px 35px rgba(255, 215, 0, 0.6);
+}
+
+.coin.mat-platinum {
+  background: radial-gradient(ellipse at 30% 30%, rgba(255, 255, 255, 0.5), transparent 50%),
+              radial-gradient(ellipse at center, #E5E4E2 0%, #BCC6CC 100%);
+  box-shadow: 0 0 0 6px rgba(229, 228, 226, 0.5),
+              inset 0 -10px 18px rgba(0, 0, 0, 0.3),
+              inset 0 5px 18px rgba(255, 255, 255, 0.5),
+              0 12px 35px rgba(229, 228, 226, 0.7);
+}
+
+.coin.mat-diamond {
+  background: radial-gradient(ellipse at 30% 30%, rgba(255, 255, 255, 0.7), transparent 50%),
+              radial-gradient(ellipse at center, #B9F2FF 0%, #7DF9FF 100%);
+  box-shadow: 0 0 0 6px rgba(185, 242, 255, 0.6),
+              inset 0 -10px 18px rgba(0, 0, 0, 0.2),
+              inset 0 5px 18px rgba(255, 255, 255, 0.7),
+              0 12px 35px rgba(125, 249, 255, 0.8),
+              0 0 60px rgba(125, 249, 255, 0.5);
+}
+
+.coin.mat-obsidian {
+  background: radial-gradient(ellipse at 30% 30%, rgba(100, 100, 120, 0.4), transparent 50%),
+              radial-gradient(ellipse at center, #1c1c2e 0%, #0a0a14 100%);
+  box-shadow: 0 0 0 6px rgba(28, 28, 46, 0.6),
+              inset 0 -10px 18px rgba(0, 0, 0, 0.8),
+              inset 0 5px 18px rgba(100, 100, 120, 0.3),
+              0 12px 35px rgba(28, 28, 46, 0.9),
+              0 0 40px rgba(100, 100, 120, 0.3);
+}
+
+.coin.mat-uranium {
+  background: radial-gradient(ellipse at 30% 30%, rgba(57, 255, 20, 0.5), transparent 50%),
+              radial-gradient(ellipse at center, #39ff14 0%, #2eb80f 100%);
+  box-shadow: 0 0 0 6px rgba(57, 255, 20, 0.5),
+              inset 0 -10px 18px rgba(0, 0, 0, 0.4),
+              inset 0 5px 18px rgba(57, 255, 20, 0.6),
+              0 12px 35px rgba(57, 255, 20, 0.7),
+              0 0 80px rgba(57, 255, 20, 0.6);
+}
+
+.coin.mat-hologram {
+  background: radial-gradient(ellipse at 30% 30%, rgba(255, 255, 255, 0.8), transparent 50%),
+              radial-gradient(ellipse at center, #00ffff 0%, #ff00ff 50%, #ffff00 100%);
+  box-shadow: 0 0 0 6px rgba(0, 255, 255, 0.6),
+              inset 0 -10px 18px rgba(255, 0, 255, 0.3),
+              inset 0 5px 18px rgba(255, 255, 255, 0.8),
+              0 12px 35px rgba(0, 255, 255, 0.8),
+              0 0 100px rgba(255, 0, 255, 0.7);
+  animation: hologram-shift 3s infinite;
+}
+
+.coin.mat-void {
+  background: radial-gradient(ellipse at 30% 30%, rgba(138, 43, 226, 0.6), transparent 50%),
+              radial-gradient(ellipse at center, #1a0033 0%, #000000 100%);
+  box-shadow: 0 0 0 6px rgba(138, 43, 226, 0.7),
+              inset 0 -10px 18px rgba(0, 0, 0, 0.9),
+              inset 0 5px 18px rgba(138, 43, 226, 0.5),
+              0 12px 35px rgba(138, 43, 226, 0.9),
+              0 0 120px rgba(138, 43, 226, 0.8);
+  animation: void-pulse 2s infinite;
+}
+
+.coin.mat-demon {
+  background: radial-gradient(ellipse at 30% 30%, rgba(255, 0, 0, 0.7), transparent 50%),
+              radial-gradient(ellipse at center, #8B0000 0%, #330000 100%);
+  box-shadow: 0 0 0 6px rgba(139, 0, 0, 0.8),
+              inset 0 -10px 18px rgba(0, 0, 0, 0.9),
+              inset 0 5px 18px rgba(255, 0, 0, 0.6),
+              0 12px 35px rgba(139, 0, 0, 1),
+              0 0 150px rgba(255, 0, 0, 0.9);
+  animation: demon-flicker 1s infinite;
+}
+
+/* ========== CONTENT PANEL ========== */
+.content-panel {
+  background: var(--bg-card);
+  border-top: 2px solid var(--border);
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+}
+
+.content-panel.open {
+  max-height: 55vh;
+  overflow-y: auto;
+}
+
+.content-panel-inner {
+  padding: 10px;
+}
+
+.content-panel::-webkit-scrollbar {
+  width: 6px;
+}
+
+.content-panel::-webkit-scrollbar-track {
+  background: var(--bg-dark);
+}
+
+.content-panel::-webkit-scrollbar-thumb {
+  background: var(--accent-gold);
+  border-radius: 3px;
+}
+
+/* ========== BOTTOM NAVIGATION ========== */
+.bottom-nav {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  padding: 6px;
+  background: var(--bg-card);
+  border-top: 2px solid var(--border);
+  flex-shrink: 0;
+}
+
+.nav-btn {
+  padding: 8px;
+  background: var(--bg-dark);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.nav-btn:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--accent-gold);
+}
+
+.nav-btn.active {
+  background: linear-gradient(135deg, var(--accent-gold), #d97706);
+  border-color: var(--accent-gold);
+  color: var(--bg-dark);
+}
+
+.nav-btn-icon {
+  font-size: 16px;
+}
+
+.nav-btn-label {
+  font-size: 9px;
+}
+
+/* ========== MODAL ========== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.2s;
+}
+
+.modal-overlay.show {
+  display: flex;
+}
+
+.modal {
+  background: var(--bg-card);
+  border: 2px solid var(--accent-gold);
+  border-radius: 12px;
+  padding: 18px;
+  max-width: 90%;
+  width: 400px;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+  animation: slideUp 0.3s;
+}
+
+.modal::-webkit-scrollbar {
+  width: 6px;
+}
+
+.modal::-webkit-scrollbar-track {
+  background: var(--bg-dark);
+}
+
+.modal::-webkit-scrollbar-thumb {
+  background: var(--accent-gold);
+  border-radius: 3px;
+}
+
+.modal-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  color: var(--accent-gold);
+  text-align: center;
+}
+
+.modal-content {
+  margin-bottom: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.modal-btn {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  min-width: 100px;
+}
+
+.modal-btn.confirm {
+  background: var(--accent-green);
+  color: white;
+}
+
+.modal-btn.cancel {
+  background: var(--accent-red);
+  color: white;
+}
+
+.modal-btn.special {
+  background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+  color: white;
+}
+
+.modal-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.modal-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ========== PARTICLES ========== */
+.click-particle {
+  position: absolute;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--accent-gold);
+  pointer-events: none;
+  z-index: 999;
+  animation: floatUp 1s ease-out forwards;
+}
+
+/* ========== ANIMATIONS ========== */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(50px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes floatUp {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -150%);
+  }
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -20px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+@keyframes hologram-shift {
+  0% { filter: hue-rotate(0deg); }
+  50% { filter: hue-rotate(180deg); }
+  100% { filter: hue-rotate(360deg); }
+}
+
+@keyframes void-pulse {
+  0%, 100% { box-shadow: 0 0 0 6px rgba(138, 43, 226, 0.7), inset 0 -10px 18px rgba(0, 0, 0, 0.9), inset 0 5px 18px rgba(138, 43, 226, 0.5), 0 12px 35px rgba(138, 43, 226, 0.9), 0 0 120px rgba(138, 43, 226, 0.8); }
+  50% { box-shadow: 0 0 0 8px rgba(138, 43, 226, 0.9), inset 0 -10px 18px rgba(0, 0, 0, 0.9), inset 0 5px 18px rgba(138, 43, 226, 0.7), 0 12px 35px rgba(138, 43, 226, 1), 0 0 150px rgba(138, 43, 226, 1); }
+}
+
+@keyframes demon-flicker {
+  0%, 100% { opacity: 1; }
+  25% { opacity: 0.9; }
+  50% { opacity: 1; }
+  75% { opacity: 0.95; }
+}
+
+/* ========== FPS COUNTER ========== */
+.fps-counter {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  background: rgba(0, 0, 0, 0.7);
+  color: #0f0;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  font-family: monospace;
+  z-index: 9999;
+  display: none;
+}
+
+.fps-counter.show {
+  display: block;
+}
+</style>
+</head>
+<body>
+<div class="game-container">
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <div class="top-row">
+      <div class="stats-grid">
+        <div class="stat">
+          <div class="stat-label">Coins</div>
+          <div class="stat-value" id="coinDisplay">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Per Click</div>
+          <div class="stat-value" id="cpcDisplay">1</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Per Second</div>
+          <div class="stat-value" id="cpsDisplay">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Material</div>
+          <div class="stat-value" id="materialDisplay">Copper</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" onclick="openSettings()" title="Settings">⚙️</button>
+        <button class="icon-btn" onclick="openGemShop()" title="Gem Shop">💎</button>
+        <button class="icon-btn" onclick="openRebirthShop()" title="Rebirth Shop">🔄</button>
+      </div>
+    </div>
+    <div class="top-row">
+      <div class="stats-grid">
+        <div class="stat">
+          <div class="stat-label">Gems</div>
+          <div class="stat-value gem" id="gemDisplay">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Rebirths</div>
+          <div class="stat-value gem" id="rebirthDisplay">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Reincarnate</div>
+          <div class="stat-value reincarnate" id="reincDisplay">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Luck</div>
+          <div class="stat-value green" id="luckDisplay">100%</div>
+        </div>
+      </div>
+      <div class="multiplier-selector">
+        <button class="mult-btn active" onclick="setMultiplier(1)" data-mult="1">1x</button>
+        <button class="mult-btn" onclick="setMultiplier(10)" data-mult="10">10x</button>
+        <button class="mult-btn" onclick="setMultiplier(100)" data-mult="100">100x</button>
+        <button class="mult-btn" onclick="setMultiplier(-1)" data-mult="-1">MAX</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Coin Section -->
+  <div class="coin-section" id="coinSection">
+    <div class="coin" id="mainCoin" onclick="clickCoin()">
+      <div class="coin-symbol">$</div>
+    </div>
+  </div>
+
+  <!-- Content Panel -->
+  <div class="content-panel" id="contentPanel">
+    <div class="content-panel-inner" id="contentArea"></div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <div class="bottom-nav">
+    <button class="nav-btn" onclick="openPanel('progress')" data-panel="progress">
+      <div class="nav-btn-icon">📊</div>
+      <div class="nav-btn-label">Progress</div>
+    </button>
+    <button class="nav-btn" onclick="openPanel('collection')" data-panel="collection">
+      <div class="nav-btn-icon">🎁</div>
+      <div class="nav-btn-label">Collection</div>
+    </button>
+    <button class="nav-btn" onclick="openPanel('systems')" data-panel="systems">
+      <div class="nav-btn-icon">🎮</div>
+      <div class="nav-btn-label">Systems</div>
+    </button>
+    <button class="nav-btn" onclick="openPanel('skills')" data-panel="skills">
+      <div class="nav-btn-icon">🌟</div>
+      <div class="nav-btn-label">Skills</div>
+    </button>
+  </div>
+</div>
+
+<!-- Modal Overlay -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title" id="modalTitle"></div>
+    <div class="modal-content" id="modalContent"></div>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<!-- FPS Counter -->
+<div class="fps-counter" id="fpsCounter">FPS: 0</div>
+
+<script>
+// ========== UTILITY FUNCTIONS ==========
+const fmt = (n) => {
+  if (n < 1000) return Math.floor(n).toString();
+  if (n < 1e6) return (n / 1e3).toFixed(2) + 'K';
+  if (n < 1e9) return (n / 1e6).toFixed(2) + 'M';
+  if (n < 1e12) return (n / 1e9).toFixed(2) + 'B';
+  if (n < 1e15) return (n / 1e12).toFixed(2) + 'T';
+  if (n < 1e18) return (n / 1e15).toFixed(2) + 'Q';
+  return (n / 1e18).toFixed(2) + 'Qi';
+};
+
+const formatTime = (s) => {
+  if (s < 60) return Math.floor(s) + 's';
+  if (s < 3600) return Math.floor(s / 60) + 'm';
+  if (s < 86400) return Math.floor(s / 3600) + 'h';
+  return Math.floor(s / 86400) + 'd';
+};
+
+// ========== GAME DATA & CONSTANTS ==========
+const BUILDINGS = [
+  { id: 'handClippers', name: '✂️ Hand Clippers', desc: 'Manual coin clipping', baseCost: 15, baseCps: 0.2 },
+  { id: 'cursor', name: '👆 Cursor', desc: 'Auto-clicks for you', baseCost: 50, baseCps: 0.5 },
+  { id: 'rustyMintShed', name: '🛖 Rusty Mint Shed', desc: 'Old but functional', baseCost: 250, baseCps: 2 },
+  { id: 'worker', name: '👷 Worker', desc: 'A dedicated coin maker', baseCost: 1000, baseCps: 10 },
+  { id: 'backAlleyMint', name: '🏚️ Back Alley Mint', desc: 'Shady but effective', baseCost: 5000, baseCps: 50 },
+  { id: 'machine', name: '⚙️ Machine', desc: 'Mechanical coin production', baseCost: 25000, baseCps: 250 },
+  { id: 'coinGrinder', name: '🔨 Coin Grinder', desc: 'Grinds out coins fast', baseCost: 125000, baseCps: 1250 },
+  { id: 'factory', name: '🏭 Factory', desc: 'Mass coin manufacturing', baseCost: 625000, baseCps: 6250 },
+  { id: 'laserCutterArray', name: '⚡ Laser Cutter Array', desc: 'Precision laser cutting', baseCost: 3125000, baseCps: 31250 },
+  { id: 'hydraulicCoinPress', name: '💪 Hydraulic Coin Press', desc: 'Industrial strength pressing', baseCost: 15625000, baseCps: 156250 },
+  { id: 'mint', name: '🏦 Mint', desc: 'Official coin facility', baseCost: 78125000, baseCps: 781250 },
+  { id: 'industrialMint', name: '🏗️ Industrial Mint', desc: 'Large-scale production', baseCost: 390625000, baseCps: 3906250 },
+  { id: 'bank', name: '🏛️ Bank', desc: 'Financial empire', baseCost: 1953125000, baseCps: 19531250 },
+  { id: 'regionalMintBranch', name: '🌍 Regional Mint Branch', desc: 'Continental operations', baseCost: 9765625000, baseCps: 97656250 },
+  { id: 'empire', name: '👑 Empire', desc: 'Coin empire', baseCost: 48828125000, baseCps: 488281250 },
+  { id: 'globalCoinSyndicate', name: '🌐 Global Coin Syndicate', desc: 'Worldwide network', baseCost: 244140625000, baseCps: 2441406250 },
+  { id: 'quantum', name: '⚛️ Quantum', desc: 'Quantum coin generator', baseCost: 1220703125000, baseCps: 12207031250 },
+  { id: 'nanoClipperSwarm', name: '🦠 Nano-Clipper Swarm', desc: 'Microscopic clippers', baseCost: 6103515625000, baseCps: 61035156250 },
+  { id: 'universe', name: '🌌 Universe', desc: 'Universal coin creation', baseCost: 30517578125000, baseCps: 305175781250 },
+  { id: 'temporalPress', name: '⏰ Temporal Press', desc: 'Time-warping production', baseCost: 152587890625000, baseCps: 1525878906250 },
+  { id: 'multiverse', name: '🌀 Multiverse', desc: 'Infinite coin realms', baseCost: 762939453125000, baseCps: 7629394531250 },
+  { id: 'dysonCoinRing', name: '☀️ Dyson Coin Ring', desc: 'Harness star power', baseCost: 3814697265625000, baseCps: 38146972656250 }
+];
+
+const UPGRADES = [
+  { id: 'click1', name: 'Better Fingers', cost: 100, effect: '2x Click Power', type: 'click', value: 2 },
+  { id: 'click2', name: 'Steel Gloves', cost: 1000, effect: '3x Click Power', type: 'click', value: 3 },
+  { id: 'click3', name: 'Power Gauntlet', cost: 10000, effect: '5x Click Power', type: 'click', value: 5 },
+  { id: 'click4', name: 'Hydraulic Press', cost: 100000, effect: '10x Click Power', type: 'click', value: 10 },
+  { id: 'click5', name: 'Quantum Touch', cost: 1000000, effect: '20x Click Power', type: 'click', value: 20 },
+  { id: 'prod1', name: 'Efficiency I', cost: 500, effect: '2x Production', type: 'production', value: 2 },
+  { id: 'prod2', name: 'Efficiency II', cost: 5000, effect: '3x Production', type: 'production', value: 3 },
+  { id: 'prod3', name: 'Efficiency III', cost: 50000, effect: '5x Production', type: 'production', value: 5 },
+  { id: 'prod4', name: 'Efficiency IV', cost: 500000, effect: '10x Production', type: 'production', value: 10 },
+  { id: 'prod5', name: 'Efficiency V', cost: 5000000, effect: '20x Production', type: 'production', value: 20 },
+  { id: 'luck1', name: 'Lucky Charm', cost: 2500, effect: '+10% Luck', type: 'luck', value: 10 },
+  { id: 'luck2', name: 'Fortune Amulet', cost: 25000, effect: '+20% Luck', type: 'luck', value: 20 },
+  { id: 'luck3', name: 'Fate Stone', cost: 250000, effect: '+30% Luck', type: 'luck', value: 30 },
+  { id: 'crit1', name: 'Critical Eye', cost: 15000, effect: '+5% Crit Chance', type: 'crit', value: 5 },
+  { id: 'crit2', name: 'Critical Mastery', cost: 150000, effect: '+10% Crit Chance', type: 'crit', value: 10 },
+  { id: 'critMult1', name: 'Crit Power I', cost: 30000, effect: '+0.5x Crit Multiplier', type: 'critMult', value: 0.5 }
+];
+
+const ARTIFACTS = [
+  { id: 'goldenFinger', name: '✨ Golden Finger', effect: '+50% CPC per artifact', rarity: 'Legendary', color: 'var(--accent-gold)' },
+  { id: 'timeCrystal', name: '⏰ Time Crystal', effect: '+30% CPS per artifact', rarity: 'Epic', color: 'var(--accent-blue)' },
+  { id: 'luckyClover', name: '🍀 Lucky Clover', effect: '+15% Luck per artifact', rarity: 'Rare', color: 'var(--accent-green)' },
+  { id: 'gemMagnet', name: '🧲 Gem Magnet', effect: '+20% Gems from rebirth', rarity: 'Epic', color: 'var(--accent-gem)' },
+  { id: 'chaosEssence', name: '🌀 Chaos Essence', effect: 'Faster Chaos charge', rarity: 'Legendary', color: 'var(--accent-chaos)' },
+  { id: 'marketInsight', name: '📈 Market Insight', effect: 'Better market prices', rarity: 'Rare', color: 'var(--accent-market)' }
+];
+
+const SKILLS = {
+  clickPath: [
+    { id: 'clickMastery', name: 'Click Mastery', desc: '+15% CPC per level', maxLevel: 10, cost: 1 },
+    { id: 'criticalStrike', name: 'Critical Strike', desc: '+2% Crit Chance per level', maxLevel: 10, cost: 1 },
+    { id: 'mightyBlow', name: 'Mighty Blow', desc: '+0.3x Crit Mult per level', maxLevel: 5, cost: 2 }
+  ],
+  productionPath: [
+    { id: 'productionExpert', name: 'Production Expert', desc: '+15% CPS per level', maxLevel: 10, cost: 1 },
+    { id: 'efficiency', name: 'Efficiency', desc: '-5% building costs per level', maxLevel: 5, cost: 2 },
+    { id: 'automation', name: 'Automation', desc: '+10% idle gains per level', maxLevel: 5, cost: 2 }
+  ],
+  luckPath: [
+    { id: 'luckyStar', name: 'Lucky Star', desc: '+10% Luck per level', maxLevel: 10, cost: 1 },
+    { id: 'goldRush', name: 'Gold Rush', desc: '+20% golden coin value', maxLevel: 5, cost: 2 },
+    { id: 'artifactHunter', name: 'Artifact Hunter', desc: '+15% artifact drop rate', maxLevel: 5, cost: 3 }
+  ],
+  specialPath: [
+    { id: 'gemMaster', name: 'Gem Master', desc: '+5% gems from rebirth', maxLevel: 10, cost: 2 },
+    { id: 'timeWarp', name: 'Time Warp', desc: '+10% time bender effect', maxLevel: 5, cost: 3 },
+    { id: 'chaosControl', name: 'Chaos Control', desc: 'Better chaos effects', maxLevel: 5, cost: 3 }
+  ]
+};
+
+const MARKET_STOCKS = [
+  { id: 'coinTech', name: 'CoinTech', basePrice: 100, volatility: 0.15 },
+  { id: 'gemCorp', name: 'GemCorp', basePrice: 250, volatility: 0.20 },
+  { id: 'productionInc', name: 'Production Inc', basePrice: 500, volatility: 0.12 },
+  { id: 'luckySystems', name: 'Lucky Systems', basePrice: 150, volatility: 0.25 },
+  { id: 'quantumCoins', name: 'Quantum Coins', basePrice: 1000, volatility: 0.30 },
+  { id: 'multiverseHoldings', name: 'Multiverse Holdings', basePrice: 5000, volatility: 0.35 }
+];
+
+// ========== GAME STATE ==========
+const GameState = {
+  // Core
+  coins: 0,
+  gems: 0,
+  totalCoins: 0,
+  totalClicks: 0,
+  cpc: 1,
+  cps: 0,
+  luck: 100,
+  critChance: 5,
+  critMultiplier: 2,
+  rebirths: 0,
+  reincarnations: 0,
+  skillPoints: 0,
+  
+  // Current material
+  currentMaterial: 'copper',
+  
+  // Materials
+  materials: {
+    copper: { unlocked: true, bonus: 1, cost: 0 },
+    wood: { unlocked: false, bonus: 1.5, cost: 500 },
+    stone: { unlocked: false, bonus: 2, cost: 5000 },
+    bronze: { unlocked: false, bonus: 3, cost: 50000 },
+    silver: { unlocked: false, bonus: 5, cost: 500000 },
+    gold: { unlocked: false, bonus: 10, cost: 5000000 },
+    platinum: { unlocked: false, bonus: 20, cost: 50000000 },
+    diamond: { unlocked: false, bonus: 50, cost: 500000000 },
+    obsidian: { unlocked: false, bonus: 100, cost: 5000000000 },
+    uranium: { unlocked: false, bonus: 250, cost: 50000000000 },
+    hologram: { unlocked: false, bonus: 500, cost: 500000000000 },
+    void: { unlocked: false, bonus: 1000, cost: 5000000000000 },
+    demon: { unlocked: false, bonus: 2500, cost: 50000000000000 }
+  },
+  
+  // Buildings
+  production: {},
+  
+  // Upgrades & Achievements
+  upgrades: {},
+  achievements: {},
+  
+  // Artifacts
+  artifacts: {},
+  
+  // Gem Shop
+  gemShop: {
+    autoClicker: { level: 0, baseCost: 5, costMultiplier: 1.5 },
+    gemMultiplier: { level: 0, baseCost: 10, costMultiplier: 1.8 },
+    luckBoost: { level: 0, baseCost: 15, costMultiplier: 2 },
+    artifactFinder: { level: 0, baseCost: 20, costMultiplier: 2.2 },
+    rebirthBonus: { level: 0, baseCost: 25, costMultiplier: 2.5 }
+  },
+  
+  // Rebirth Shop
+  rebirthShop: {
+    permanentCPC1: { owned: false, cost: 1000000 },
+    permanentCPS1: { owned: false, cost: 5000000 },
+    permanentLuck1: { owned: false, cost: 2000000 },
+    materialKeeper: { owned: false, cost: 10000000 },
+    upgradeKeeper: { owned: false, cost: 25000000 }
+  },
+  
+  // Reincarnate Shop
+  reincarnateShop: {
+    marketAccess: { owned: false, cost: 1 },
+    gamblingHall: { owned: false, cost: 1 },
+    timeBender: { owned: false, cost: 1 },
+    chaosOrb: { owned: false, cost: 2 },
+    skillSystem: { owned: false, cost: 2 },
+    eventMaster: { owned: false, cost: 3 }
+  },
+  
+  // Skills
+  skills: {},
+  
+  // Market
+  market: {
+    unlocked: false,
+    stocks: {},
+    portfolio: {},
+    cash: 0,
+    totalProfit: 0,
+    trades: 0
+  },
+  
+  // Gambling
+  gambling: {
+    unlocked: false,
+    currentBet: 0,
+    totalWon: 0,
+    totalLost: 0,
+    streak: 0,
+    highestStreak: 0
+  },
+  
+  // Time Bender
+  timeBender: {
+    unlocked: false,
+    mode: 'normal',
+    speedMultiplier: 1
+  },
+  
+  // Chaos Orb
+  chaosOrb: {
+    unlocked: false,
+    charge: 0,
+    activeEffects: [],
+    totalReleased: 0
+  },
+  
+  // Events
+  events: {
+    active: null,
+    history: [],
+    nextEventTime: 0
+  },
+  
+  // UI
+  buyMultiplier: 1,
+  activePanel: null,
+  
+  // Settings
+  autoSaveEnabled: true,
+  soundEnabled: true,
+  notificationsEnabled: true,
+  lightMode: false,
+  showFPS: false,
+  
+  // Stats
+  sessionStart: Date.now(),
+  lastSave: Date.now(),
+  playTime: 0,
+  peakCoins: 0,
+  buildingMilestones: {}
+};
+
+// Initialize buildings
+BUILDINGS.forEach(b => {
+  GameState.production[b.id] = {
+    count: 0,
+    baseCost: b.baseCost,
+    baseCps: b.baseCps,
+    costMultiplier: 1.15
+  };
+});
+
+// Initialize upgrades
+UPGRADES.forEach(u => {
+  GameState.upgrades[u.id] = false;
+});
+
+// Initialize artifacts
+ARTIFACTS.forEach(a => {
+  GameState.artifacts[a.id] = 0;
+});
+
+// Initialize skills
+Object.values(SKILLS).forEach(path => {
+  path.forEach(skill => {
+    GameState.skills[skill.id] = { level: 0, maxLevel: skill.maxLevel, cost: skill.cost };
+  });
+});
+
+// Initialize market stocks
+MARKET_STOCKS.forEach(stock => {
+  GameState.market.stocks[stock.id] = {
+    price: stock.basePrice,
+    basePrice: stock.basePrice,
+    volatility: stock.volatility,
+    trend: 0,
+    history: []
+  };
+  GameState.market.portfolio[stock.id] = { shares: 0, avgPrice: 0 };
+});
+
+// ========== CORE CALCULATIONS ==========
+const getMaterialBonus = () => {
+  return GameState.materials[GameState.currentMaterial]?.bonus || 1;
+};
+
+const calculateCPC = () => {
+  let base = 1;
+  
+  // Material bonus
+  base *= getMaterialBonus();
+  
+  // Upgrades
+  UPGRADES.filter(u => u.type === 'click' && GameState.upgrades[u.id]).forEach(u => {
+    base *= u.value;
+  });
+  
+  // Gem shop
+  base *= 1 + GameState.gemShop.rebirthBonus.level * 0.1;
+  
+  // Artifacts
+  base *= 1 + GameState.artifacts.goldenFinger * 0.5;
+  
+  // Rebirth shop
+  if (GameState.rebirthShop.permanentCPC1.owned) base *= 1.1;
+  
+  // Reincarnations
+  base *= 1 + GameState.reincarnations * 0.05;
+  
+  // Skills
+  if (GameState.skills.clickMastery) {
+    base *= 1 + GameState.skills.clickMastery.level * 0.15;
+  }
+  
+  // Time bender
+  if (GameState.timeBender.unlocked && GameState.timeBender.mode === 'fast') {
+    base *= 0.7;
+  } else if (GameState.timeBender.mode === 'ultra') {
+    base *= 0.5;
+  }
+  
+  return base;
+};
+
+// Calculate building synergy bonuses
+const getBuildingSynergyBonus = () => {
+  let bonus = 1;
+  
+  // Higher tier buildings boost lower tier production
+  const buildingCounts = BUILDINGS.map(b => GameState.production[b.id].count);
+  
+  for (let i = 0; i < BUILDINGS.length; i++) {
+    for (let j = i + 1; j < BUILDINGS.length; j++) {
+      if (buildingCounts[j] > 0) {
+        bonus += buildingCounts[j] * 0.01; // 1% boost per higher tier building
+      }
+    }
+  }
+  
+  return bonus;
+};
+
+const calculateCPS = () => {
+  let total = 0;
+  const materialBonus = getMaterialBonus();
+  
+  // Buildings base production
+  for (let key in GameState.production) {
+    const building = GameState.production[key];
+    let buildingProduction = building.count * building.baseCps * materialBonus;
+    
+    // Apply milestone bonuses for this building
+    const milestoneKey = `${key}_milestone`;
+    if (GameState.buildingMilestones[milestoneKey]) {
+      const milestoneBonus = 1 + (GameState.buildingMilestones[milestoneKey] / 100);
+      buildingProduction *= milestoneBonus;
+    }
+    
+    total += buildingProduction;
+  }
+  
+  // Building synergy bonus
+  total *= getBuildingSynergyBonus();
+  
+  // Upgrades
+  UPGRADES.filter(u => u.type === 'production' && GameState.upgrades[u.id]).forEach(u => {
+    total *= u.value;
+  });
+  
+  // Gem shop
+  total *= 1 + GameState.gemShop.gemMultiplier.level * 0.15;
+  
+  // Artifacts
+  total *= 1 + GameState.artifacts.timeCrystal * 0.3;
+  
+  // Rebirth shop
+  if (GameState.rebirthShop.permanentCPS1.owned) total *= 1.1;
+  
+  // Reincarnations
+  total *= 1 + GameState.reincarnations * 0.1;
+  
+  // Skills
+  if (GameState.skills.productionExpert) {
+    total *= 1 + GameState.skills.productionExpert.level * 0.15;
+  }
+  
+  // Time bender
+  if (GameState.timeBender.unlocked) {
+    total *= GameState.timeBender.speedMultiplier;
+  }
+  
+  // Auto clicker from gem shop
+  total += GameState.gemShop.autoClicker.level * calculateCPC() * 10;
+  
+  return total;
+};
+
+const calculateLuck = () => {
+  let luck = 100;
+  
+  // Upgrades
+  UPGRADES.filter(u => u.type === 'luck' && GameState.upgrades[u.id]).forEach(u => {
+    luck += u.value;
+  });
+  
+  // Gem shop
+  luck += GameState.gemShop.luckBoost.level * 10;
+  
+  // Artifacts
+  luck += GameState.artifacts.luckyClover * 15;
+  
+  // Rebirth shop
+  if (GameState.rebirthShop.permanentLuck1.owned) luck += 5;
+  
+  // Skills
+  if (GameState.skills.luckyStar) {
+    luck += GameState.skills.luckyStar.level * 10;
+  }
+  
+  return luck;
+};
+
+const calculateCritChance = () => {
+  let chance = 5;
+  
+  UPGRADES.filter(u => u.type === 'crit' && GameState.upgrades[u.id]).forEach(u => {
+    chance += u.value;
+  });
+  
+  if (GameState.skills.criticalStrike) {
+    chance += GameState.skills.criticalStrike.level * 2;
+  }
+  
+  return Math.min(chance, 100);
+};
+
+const calculateCritMultiplier = () => {
+  let mult = 2;
+  
+  UPGRADES.filter(u => u.type === 'critMult' && GameState.upgrades[u.id]).forEach(u => {
+    mult += u.value;
+  });
+  
+  if (GameState.skills.mightyBlow) {
+    mult += GameState.skills.mightyBlow.level * 0.3;
+  }
+  
+  return mult;
+};
+
+const calculateProductionCost = (buildingId) => {
+  const building = GameState.production[buildingId];
+  let cost = building.baseCost * Math.pow(building.costMultiplier, building.count);
+  
+  // Skills discount
+  if (GameState.skills.efficiency) {
+    cost *= 1 - (GameState.skills.efficiency.level * 0.05);
+  }
+  
+  return Math.floor(cost);
+};
+
+const calculateRebirthGems = () => {
+  if (GameState.totalCoins < 1000000) return 0;
+  
+  // Use peak coins for calculation (encourages pushing further)
+  const coinsForCalc = Math.max(GameState.totalCoins, GameState.peakCoins);
+  
+  let gems = Math.floor(Math.sqrt(coinsForCalc / 1000000));
+  
+  // Peak bonus - extra gems for beating your record
+  if (GameState.totalCoins > GameState.peakCoins) {
+    const peakBonus = Math.floor(gems * 0.2); // 20% bonus for new peak
+    gems += peakBonus;
+  }
+  
+  // Gem shop bonus
+  if (GameState.rebirthShop.gemBoost && GameState.rebirthShop.gemBoost.owned) {
+    gems = Math.floor(gems * 1.5);
+  }
+  
+  // Artifacts
+  gems = Math.floor(gems * (1 + GameState.artifacts.gemMagnet * 0.2));
+  
+  // Skills
+  if (GameState.skills.gemMaster) {
+    gems = Math.floor(gems * (1 + GameState.skills.gemMaster.level * 0.05));
+  }
+  
+  return gems;
+};
+
+// ========== CLICK & COIN FUNCTIONS ==========
+const clickCoin = () => {
+  let amount = GameState.cpc;
+  
+  // Check for crit
+  if (Math.random() * 100 < GameState.critChance) {
+    amount *= GameState.critMultiplier;
+    createParticle('CRIT! +' + fmt(amount), true);
+  } else {
+    createParticle('+' + fmt(amount), false);
+  }
+  
+  GameState.coins += amount;
+  GameState.totalCoins += amount;
+  GameState.totalClicks++;
+  
+  // Chaos orb charge
+  if (GameState.chaosOrb.unlocked) {
+    const chargeRate = GameState.artifacts.chaosEssence > 0 ? 0.3 : 0.1;
+    GameState.chaosOrb.charge = Math.min(100, GameState.chaosOrb.charge + chargeRate);
+  }
+  
+  updateDisplay();
+};
+
+const createParticle = (text, isCrit) => {
+  const particle = document.createElement('div');
+  particle.className = 'click-particle';
+  particle.textContent = text;
+  particle.style.color = isCrit ? 'var(--accent-red)' : 'var(--accent-gold)';
+  particle.style.fontSize = isCrit ? '20px' : '16px';
+  
+  const coin = document.getElementById('mainCoin');
+  const rect = coin.getBoundingClientRect();
+  particle.style.left = rect.left + rect.width / 2 + 'px';
+  particle.style.top = rect.top + rect.height / 2 + 'px';
+  
+  document.body.appendChild(particle);
+  
+  setTimeout(() => particle.remove(), 1000);
+};
+
+const updateCoinVisual = () => {
+  const coin = document.getElementById('mainCoin');
+  coin.className = 'coin mat-' + GameState.currentMaterial;
+};
+
+// ========== PRODUCTION FUNCTIONS ==========
+const buyProduction = (buildingId) => {
+  const building = GameState.production[buildingId];
+  const mult = GameState.buyMultiplier;
+  
+  if (mult === -1) {
+    // Buy max - properly calculated
+    let bought = 0;
+    let tempCount = building.count;
+    let tempCoins = GameState.coins;
+    
+    while (true) {
+      const nextCost = Math.floor(building.baseCost * Math.pow(building.costMultiplier, tempCount));
+      if (tempCoins >= nextCost) {
+        tempCoins -= nextCost;
+        tempCount++;
+        bought++;
+      } else {
+        break;
+      }
+    }
+    
+    if (bought > 0) {
+      GameState.coins = tempCoins;
+      building.count = tempCount;
+      checkBuildingMilestone(buildingId, building.count);
+      showNotification(`Bought ${bought}x ${BUILDINGS.find(b => b.id === buildingId).name}!`);
+      GameState.cps = calculateCPS();
+      updateDisplay();
+      if (GameState.activePanel === 'progress') renderProgressPanel();
+    }
+  } else {
+    // Buy specific amount - properly calculated
+    let totalCost = 0;
+    for (let i = 0; i < mult; i++) {
+      totalCost += Math.floor(building.baseCost * Math.pow(building.costMultiplier, building.count + i));
+    }
+    
+    if (GameState.coins >= totalCost) {
+      GameState.coins -= totalCost;
+      building.count += mult;
+      checkBuildingMilestone(buildingId, building.count);
+      showNotification(`Bought ${mult}x ${BUILDINGS.find(b => b.id === buildingId).name}!`);
+      GameState.cps = calculateCPS();
+      updateDisplay();
+      if (GameState.activePanel === 'progress') renderProgressPanel();
+    }
+  }
+};
+
+// Check and award building milestone bonuses
+const checkBuildingMilestone = (buildingId, count) => {
+  const milestones = [10, 25, 50, 100, 200, 500, 1000];
+  const key = `${buildingId}_milestone`;
+  
+  if (!GameState.buildingMilestones[key]) {
+    GameState.buildingMilestones[key] = 0;
+  }
+  
+  milestones.forEach(milestone => {
+    if (count >= milestone && GameState.buildingMilestones[key] < milestone) {
+      GameState.buildingMilestones[key] = milestone;
+      const bonus = milestone / 100; // 10% bonus per milestone tier
+      showNotification(`🎉 Milestone! ${BUILDINGS.find(b => b.id === buildingId).name} x${milestone} reached! +${bonus * 10}% production!`, 'achievement');
+    }
+  });
+};
+
+// ========== UPGRADE FUNCTIONS ==========
+const buyUpgrade = (upgradeId) => {
+  const upgrade = UPGRADES.find(u => u.id === upgradeId);
+  
+  if (!upgrade || GameState.upgrades[upgradeId]) return;
+  
+  if (GameState.coins >= upgrade.cost) {
+    GameState.coins -= upgrade.cost;
+    GameState.upgrades[upgradeId] = true;
+    showNotification(`Purchased: ${upgrade.name}!`, 'achievement');
+    
+    // Recalculate stats
+    GameState.cpc = calculateCPC();
+    GameState.cps = calculateCPS();
+    GameState.luck = calculateLuck();
+    GameState.critChance = calculateCritChance();
+    GameState.critMultiplier = calculateCritMultiplier();
+    
+    updateDisplay();
+    if (GameState.activePanel === 'progress') renderProgressPanel();
+  }
+};
+
+// ========== MATERIAL FUNCTIONS ==========
+const buyMaterial = (materialName) => {
+  const material = GameState.materials[materialName];
+  
+  if (material.unlocked) return;
+  
+  if (GameState.coins >= material.cost) {
+    GameState.coins -= material.cost;
+    material.unlocked = true;
+    showNotification(`Unlocked ${materialName.toUpperCase()} material!`, 'achievement');
+    updateDisplay();
+    if (GameState.activePanel === 'collection') renderCollectionPanel();
+  }
+};
+
+const switchMaterial = (materialName) => {
+  const material = GameState.materials[materialName];
+  
+  if (!material.unlocked) return;
+  
+  GameState.currentMaterial = materialName;
+  GameState.cpc = calculateCPC();
+  GameState.cps = calculateCPS();
+  updateCoinVisual();
+  updateDisplay();
+  if (GameState.activePanel === 'collection') renderCollectionPanel();
+  showNotification(`Switched to ${materialName.toUpperCase()}!`);
+};
+
+// ========== LOOTBOX & ARTIFACTS ==========
+const buyLootbox = () => {
+  if (GameState.gems < 50) {
+    showNotification('Not enough gems!', 'error');
+    return;
+  }
+  
+  GameState.gems -= 50;
+  
+  // Determine rarity
+  const roll = Math.random() * 100;
+  let artifact;
+  
+  if (roll < 50) {
+    // Common - Lucky Clover
+    artifact = ARTIFACTS.find(a => a.id === 'luckyClover');
+  } else if (roll < 80) {
+    // Rare - Time Crystal or Market Insight
+    artifact = Math.random() < 0.5 ? 
+      ARTIFACTS.find(a => a.id === 'timeCrystal') : 
+      ARTIFACTS.find(a => a.id === 'marketInsight');
+  } else if (roll < 95) {
+    // Epic - Gem Magnet
+    artifact = ARTIFACTS.find(a => a.id === 'gemMagnet');
+  } else {
+    // Legendary
+    artifact = Math.random() < 0.5 ? 
+      ARTIFACTS.find(a => a.id === 'goldenFinger') : 
+      ARTIFACTS.find(a => a.id === 'chaosEssence');
+  }
+  
+  GameState.artifacts[artifact.id]++;
+  showNotification(`Found: ${artifact.name}!`, 'achievement');
+  
+  // Recalculate
+  GameState.cpc = calculateCPC();
+  GameState.cps = calculateCPS();
+  GameState.luck = calculateLuck();
+  
+  updateDisplay();
+  if (GameState.activePanel === 'collection') renderCollectionPanel();
+};
+
+// ========== REBIRTH & REINCARNATION ==========
+const performRebirth = () => {
+  const gems = calculateRebirthGems();
+  
+  if (gems === 0) {
+    showNotification('Need at least 1M total coins to rebirth!', 'error');
+    return;
+  }
+  
+  openModal(
+    '🔄 Rebirth',
+    `<div style="text-align:center;">
+      <div style="font-size:32px;margin-bottom:10px;">💎</div>
+      <div style="font-size:18px;font-weight:700;color:var(--accent-gem);margin-bottom:8px;">
+        +${gems} Gems
+      </div>
+      <div style="font-size:12px;color:var(--text-secondary);">
+        Reset progress but keep:<br>
+        - Gems & Gem Shop<br>
+        - Rebirths & Rebirth Shop<br>
+        - Reincarnations & Reincarnate Shop<br>
+        - Artifacts<br>
+        ${GameState.rebirthShop.materialKeeper.owned ? '- Materials<br>' : ''}
+        ${GameState.rebirthShop.upgradeKeeper.owned ? '- 50% of Upgrades<br>' : ''}
+      </div>
+    </div>`,
+    `<button class="modal-btn cancel" onclick="closeModal()">Cancel</button>
+     <button class="modal-btn confirm" onclick="confirmRebirth()">Rebirth</button>`
+  );
+};
+
+const confirmRebirth = () => {
+  const gems = calculateRebirthGems();
+  GameState.gems += gems;
+  GameState.rebirths++;
+  
+  // Give skill point every rebirth if skills unlocked
+  if (GameState.reincarnateShop.skillSystem.owned) {
+    GameState.skillPoints++;
+  }
+  
+  // Reset
+  GameState.coins = 0;
+  GameState.totalCoins = 0;
+  GameState.totalClicks = 0;
+  
+  // Reset buildings
+  BUILDINGS.forEach(b => {
+    GameState.production[b.id].count = 0;
+  });
+  
+  // Reset upgrades (keep some if upgrade keeper owned)
+  if (!GameState.rebirthShop.upgradeKeeper.owned) {
+    UPGRADES.forEach(u => {
+      GameState.upgrades[u.id] = false;
+    });
+  } else {
+    // Keep 50%
+    UPGRADES.forEach(u => {
+      if (Math.random() > 0.5) {
+        GameState.upgrades[u.id] = false;
+      }
+    });
+  }
+  
+  // Reset materials (unless keeper owned)
+  if (!GameState.rebirthShop.materialKeeper.owned) {
+    for (let mat in GameState.materials) {
+      if (mat !== 'copper') {
+        GameState.materials[mat].unlocked = false;
+      }
+    }
+    GameState.currentMaterial = 'copper';
+  }
+  
+  // Recalculate
+  GameState.cpc = calculateCPC();
+  GameState.cps = calculateCPS();
+  GameState.luck = calculateLuck();
+  GameState.critChance = calculateCritChance();
+  GameState.critMultiplier = calculateCritMultiplier();
+  
+  updateCoinVisual();
+  updateDisplay();
+  closeModal();
+  showNotification(`Rebirth complete! +${gems} gems!`, 'achievement');
+};
+
+const performReincarnation = () => {
+  if (GameState.rebirths < 15) {
+    showNotification('Need 15 rebirths to reincarnate!', 'error');
+    return;
+  }
+  
+  openModal(
+    '✨ Reincarnation',
+    `<div style="text-align:center;">
+      <div style="font-size:32px;margin-bottom:10px;">✨</div>
+      <div style="font-size:18px;font-weight:700;color:var(--accent-purple);margin-bottom:8px;">
+        +1 Reincarnation Point
+      </div>
+      <div style="font-size:12px;color:var(--text-secondary);">
+        Full reset but keep:<br>
+        - Reincarnation Points<br>
+        - Reincarnate Shop purchases<br>
+        <br>
+        Permanent bonuses:<br>
+        - +5% CPC per reincarnation<br>
+        - +10% CPS per reincarnation<br>
+      </div>
+    </div>`,
+    `<button class="modal-btn cancel" onclick="closeModal()">Cancel</button>
+     <button class="modal-btn confirm" onclick="confirmReincarnation()">Reincarnate</button>`
+  );
+};
+
+const confirmReincarnation = () => {
+  GameState.reincarnations++;
+  
+  // Full reset
+  GameState.coins = 0;
+  GameState.gems = 0;
+  GameState.totalCoins = 0;
+  GameState.totalClicks = 0;
+  GameState.rebirths = 0;
+  GameState.skillPoints = 0;
+  
+  // Reset buildings
+  BUILDINGS.forEach(b => {
+    GameState.production[b.id].count = 0;
+  });
+  
+  // Reset upgrades
+  UPGRADES.forEach(u => {
+    GameState.upgrades[u.id] = false;
+  });
+  
+  // Reset materials
+  for (let mat in GameState.materials) {
+    if (mat !== 'copper') {
+      GameState.materials[mat].unlocked = false;
+    }
+  }
+  GameState.currentMaterial = 'copper';
+  
+  // Reset artifacts
+  ARTIFACTS.forEach(a => {
+    GameState.artifacts[a.id] = 0;
+  });
+  
+  // Reset gem shop
+  for (let item in GameState.gemShop) {
+    GameState.gemShop[item].level = 0;
+  }
+  
+  // Reset rebirth shop
+  for (let item in GameState.rebirthShop) {
+    GameState.rebirthShop[item].owned = false;
+  }
+  
+  // Reset skills
+  for (let skill in GameState.skills) {
+    GameState.skills[skill].level = 0;
+  }
+  
+  // Reset systems
+  GameState.market.unlocked = GameState.reincarnateShop.marketAccess.owned;
+  GameState.gambling.unlocked = GameState.reincarnateShop.gamblingHall.owned;
+  GameState.timeBender.unlocked = GameState.reincarnateShop.timeBender.owned;
+  GameState.chaosOrb.unlocked = GameState.reincarnateShop.chaosOrb.owned;
+  
+  GameState.chaosOrb.charge = 0;
+  GameState.chaosOrb.activeEffects = [];
+  
+  // Recalculate
+  GameState.cpc = calculateCPC();
+  GameState.cps = calculateCPS();
+  GameState.luck = calculateLuck();
+  GameState.critChance = calculateCritChance();
+  GameState.critMultiplier = calculateCritMultiplier();
+  
+  updateCoinVisual();
+  updateDisplay();
+  closeModal();
+  showNotification('Reincarnation complete! You feel reborn!', 'achievement');
+};
+
+// ========== SHOP FUNCTIONS ==========
+const openGemShop = () => {
+  let content = '<div style="display:flex;flex-direction:column;gap:8px;">';
+  
+  for (let itemId in GameState.gemShop) {
+    const item = GameState.gemShop[itemId];
+    const cost = Math.floor(item.baseCost * Math.pow(item.costMultiplier, item.level));
+    const canAfford = GameState.gems >= cost;
+    
+    const names = {
+      autoClicker: '🖱️ Auto Clicker',
+      gemMultiplier: '💎 Gem Multiplier',
+      luckBoost: '🍀 Luck Boost',
+      artifactFinder: '✨ Artifact Finder',
+      rebirthBonus: '🔄 Rebirth Bonus'
+    };
+    
+    const effects = {
+      autoClicker: `+10 CPC/s (Level ${item.level})`,
+      gemMultiplier: `+${item.level * 15}% CPS`,
+      luckBoost: `+${item.level * 10}% Luck`,
+      artifactFinder: `+${item.level * 15}% artifact drop`,
+      rebirthBonus: `+${item.level * 10}% CPC`
+    };
+    
+    content += `
+      <div onclick="${canAfford ? `buyGemShopItem('${itemId}')` : ''}" 
+           style="background:var(--bg-dark);border:2px solid ${canAfford ? 'var(--accent-gem)' : 'var(--border)'};
+                  border-radius:6px;padding:10px;cursor:${canAfford ? 'pointer' : 'not-allowed'};
+                  opacity:${canAfford ? '1' : '0.5'};transition:all 0.2s;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-weight:700;margin-bottom:4px;">${names[itemId]}</div>
+            <div style="font-size:11px;color:var(--text-secondary);">${effects[itemId]}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-weight:700;color:var(--accent-gem);">${cost} 💎</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+  
+  content += '</div>';
+  
+  openModal('💎 Gem Shop', content, '<button class="modal-btn cancel" onclick="closeModal()">Close</button>');
+};
+
+const buyGemShopItem = (itemId) => {
+  const item = GameState.gemShop[itemId];
+  const cost = Math.floor(item.baseCost * Math.pow(item.costMultiplier, item.level));
+  
+  if (GameState.gems >= cost) {
+    GameState.gems -= cost;
+    item.level++;
+    
+    GameState.cpc = calculateCPC();
+    GameState.cps = calculateCPS();
+    GameState.luck = calculateLuck();
+    
+    updateDisplay();
+    openGemShop(); // Refresh
+    showNotification('Upgrade purchased!');
+  }
+};
+
+const openRebirthShop = () => {
+  let content = '<div style="display:flex;flex-direction:column;gap:8px;">';
+  
+  const items = [
+    { id: 'permanentCPC1', name: '⚡ Permanent CPC I', effect: '+10% CPC permanently' },
+    { id: 'permanentCPS1', name: '🏭 Permanent CPS I', effect: '+10% CPS permanently' },
+    { id: 'permanentLuck1', name: '🍀 Permanent Luck I', effect: '+5% Luck permanently' },
+    { id: 'materialKeeper', name: '💎 Material Keeper', effect: 'Keep materials through rebirth' },
+    { id: 'upgradeKeeper', name: '📦 Upgrade Keeper', effect: 'Keep 50% of upgrades' }
+  ];
+  
+  items.forEach(item => {
+    const shopItem = GameState.rebirthShop[item.id];
+    const canAfford = GameState.coins >= shopItem.cost;
+    
+    content += `
+      <div onclick="${!shopItem.owned && canAfford ? `buyRebirthShopItem('${item.id}')` : ''}" 
+           style="background:${shopItem.owned ? 'rgba(16,185,129,0.2)' : 'var(--bg-dark)'};
+                  border:2px solid ${shopItem.owned ? 'var(--accent-green)' : canAfford ? 'var(--accent-gold)' : 'var(--border)'};
+                  border-radius:6px;padding:10px;cursor:${shopItem.owned || !canAfford ? 'not-allowed' : 'pointer'};
+                  opacity:${shopItem.owned ? '0.7' : '1'};transition:all 0.2s;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-weight:700;margin-bottom:4px;">${shopItem.owned ? '✓ ' : ''}${item.name}</div>
+            <div style="font-size:11px;color:var(--text-secondary);">${item.effect}</div>
+          </div>
+          <div style="font-weight:700;color:${shopItem.owned ? 'var(--accent-green)' : 'var(--accent-gold)'};">
+            ${shopItem.owned ? 'OWNED' : fmt(shopItem.cost) + ' ¢'}
+          </div>
+        </div>
+      </div>
+    `;
+  });
+  
+  content += '</div>';
+  content += `<hr style="margin:12px 0;border-color:var(--border);">`;
+  content += `<button class="modal-btn special" onclick="closeModal();performRebirth();" style="width:100%;">
+    🔄 Rebirth (+${calculateRebirthGems()} 💎)
+  </button>`;
+  
+  openModal('🔄 Rebirth Shop', content, '<button class="modal-btn cancel" onclick="closeModal()">Close</button>');
+};
+
+const buyRebirthShopItem = (itemId) => {
+  const item = GameState.rebirthShop[itemId];
+  
+  if (item.owned) return;
+  
+  if (GameState.coins >= item.cost) {
+    GameState.coins -= item.cost;
+    item.owned = true;
+    
+    showNotification('Permanent upgrade purchased!', 'achievement');
+    updateDisplay();
+    openRebirthShop(); // Refresh
+  }
+};
+
+const openReincarnateShop = () => {
+  let content = '<div style="display:flex;flex-direction:column;gap:8px;">';
+  
+  const items = [
+    { id: 'marketAccess', name: '📈 Market Access', effect: 'Unlock stock trading' },
+    { id: 'gamblingHall', name: '🎰 Gambling Hall', effect: 'Unlock gambling mini-game' },
+    { id: 'timeBender', name: '⏰ Time Bender', effect: 'Manipulate time flow' },
+    { id: 'chaosOrb', name: '🌀 Chaos Orb', effect: 'Harness chaos power' },
+    { id: 'skillSystem', name: '🌟 Skill System', effect: 'Unlock skill trees' },
+    { id: 'eventMaster', name: '🎯 Event Master', effect: 'More frequent events' }
+  ];
+  
+  items.forEach(item => {
+    const shopItem = GameState.reincarnateShop[item.id];
+    const canAfford = GameState.reincarnations >= shopItem.cost;
+    
+    content += `
+      <div onclick="${!shopItem.owned && canAfford ? `buyReincarnateShopItem('${item.id}')` : ''}" 
+           style="background:${shopItem.owned ? 'rgba(16,185,129,0.2)' : 'var(--bg-dark)'};
+                  border:2px solid ${shopItem.owned ? 'var(--accent-green)' : canAfford ? 'var(--accent-purple)' : 'var(--border)'};
+                  border-radius:6px;padding:10px;cursor:${shopItem.owned || !canAfford ? 'not-allowed' : 'pointer'};
+                  opacity:${shopItem.owned ? '0.7' : '1'};transition:all 0.2s;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-weight:700;margin-bottom:4px;">${shopItem.owned ? '✓ ' : ''}${item.name}</div>
+            <div style="font-size:11px;color:var(--text-secondary);">${item.effect}</div>
+          </div>
+          <div style="font-weight:700;color:${shopItem.owned ? 'var(--accent-green)' : 'var(--accent-purple)'};">
+            ${shopItem.owned ? 'OWNED' : shopItem.cost + ' ✨'}
+          </div>
+        </div>
+      </div>
+    `;
+  });
+  
+  content += '</div>';
+  
+  openModal('✨ Reincarnate Shop', content, '<button class="modal-btn cancel" onclick="closeModal()">Close</button>');
+};
+
+const buyReincarnateShopItem = (itemId) => {
+  const item = GameState.reincarnateShop[itemId];
+  
+  if (item.owned) return;
+  
+  if (GameState.reincarnations >= item.cost) {
+    GameState.reincarnations -= item.cost;
+    item.owned = true;
+    
+    // Unlock systems
+    if (itemId === 'marketAccess') GameState.market.unlocked = true;
+    if (itemId === 'gamblingHall') GameState.gambling.unlocked = true;
+    if (itemId === 'timeBender') GameState.timeBender.unlocked = true;
+    if (itemId === 'chaosOrb') GameState.chaosOrb.unlocked = true;
+    
+    showNotification('System unlocked!', 'achievement');
+    updateDisplay();
+    openReincarnateShop(); // Refresh
+  }
+};
+
+// ========== SKILL SYSTEM ==========
+const openSkillPanel = () => {
+  if (!GameState.reincarnateShop.skillSystem.owned) {
+    openModal(
+      '🌟 Skills',
+      '<div style="text-align:center;padding:20px;">Unlock the Skill System in the Reincarnate Shop first!</div>',
+      '<button class="modal-btn cancel" onclick="closeModal()">Close</button>'
+    );
+    return;
+  }
+  
+  let content = `
+    <div style="text-align:center;margin-bottom:12px;">
+      <div style="font-size:24px;font-weight:700;color:var(--accent-gold);">${GameState.skillPoints}</div>
+      <div style="font-size:11px;color:var(--text-secondary);">Skill Points Available</div>
+      <div style="font-size:10px;color:var(--text-secondary);margin-top:4px;">
+        Earn 1 point per rebirth
+      </div>
+    </div>
+    <hr style="margin:12px 0;border-color:var(--border);">
+  `;
+  
+  // Click Path
+  content += '<div style="margin-bottom:16px;">';
+  content += '<div style="font-size:14px;font-weight:700;color:var(--accent-gold);margin-bottom:8px;">👆 Click Path</div>';
+  SKILLS.clickPath.forEach(skill => {
+    const s = GameState.skills[skill.id];
+    const canLevel = GameState.skillPoints >= skill.cost && s.level < s.maxLevel;
+    
+    content += `
+      <div onclick="${canLevel ? `levelUpSkill('${skill.id}', ${skill.cost})` : ''}"
+           style="background:var(--bg-dark);border:2px solid ${canLevel ? 'var(--accent-gold)' : 'var(--border)'};
+                  border-radius:6px;padding:8px;margin-bottom:6px;cursor:${canLevel ? 'pointer' : 'not-allowed'};
+                  opacity:${s.level >= s.maxLevel ? '0.7' : '1'};">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-weight:700;font-size:12px;">${skill.name}</div>
+            <div style="font-size:10px;color:var(--text-secondary);">${skill.desc}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:12px;font-weight:700;color:var(--accent-gold);">
+              ${s.level}/${s.maxLevel}
+            </div>
+            <div style="font-size:10px;color:var(--text-secondary);">
+              ${s.level < s.maxLevel ? skill.cost + ' SP' : 'MAX'}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  });
+  content += '</div>';
+  
+  // Production Path
+  content += '<div style="margin-bottom:16px;">';
+  content += '<div style="font-size:14px;font-weight:700;color:var(--accent-blue);margin-bottom:8px;">🏭 Production Path</div>';
+  SKILLS.productionPath.forEach(skill => {
+    const s = GameState.skills[skill.id];
+    const canLevel = GameState.skillPoints >= skill.cost && s.level < s.maxLevel;
+    
+    content += `
+      <div onclick="${canLevel ? `levelUpSkill('${skill.id}', ${skill.cost})` : ''}"
+           style="background:var(--bg-dark);border:2px solid ${canLevel ? 'var(--accent-blue)' : 'var(--border)'};
+                  border-radius:6px;padding:8px;margin-bottom:6px;cursor:${canLevel ? 'pointer' : 'not-allowed'};
+                  opacity:${s.level >= s.maxLevel ? '0.7' : '1'};">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-weight:700;font-size:12px;">${skill.name}</div>
+            <div style="font-size:10px;color:var(--text-secondary);">${skill.desc}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:12px;font-weight:700;color:var(--accent-blue);">
+              ${s.level}/${s.maxLevel}
+            </div>
+            <div style="font-size:10px;color:var(--text-secondary);">
+              ${s.level < s.maxLevel ? skill.cost + ' SP' : 'MAX'}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  });
+  content += '</div>';
+  
+  // Luck Path
+  content += '<div style="margin-bottom:16px;">';
+  content += '<div style="font-size:14px;font-weight:700;color:var(--accent-green);margin-bottom:8px;">🍀 Luck Path</div>';
+  SKILLS.luckPath.forEach(skill => {
+    const s = GameState.skills[skill.id];
+    const canLevel = GameState.skillPoints >= skill.cost && s.level < s.maxLevel;
+    
+    content += `
+      <div onclick="${canLevel ? `levelUpSkill('${skill.id}', ${skill.cost})` : ''}"
+           style="background:var(--bg-dark);border:2px solid ${canLevel ? 'var(--accent-green)' : 'var(--border)'};
+                  border-radius:6px;padding:8px;margin-bottom:6px;cursor:${canLevel ? 'pointer' : 'not-allowed'};
+                  opacity:${s.level >= s.maxLevel ? '0.7' : '1'};">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-weight:700;font-size:12px;">${skill.name}</div>
+            <div style="font-size:10px;color:var(--text-secondary);">${skill.desc}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:12px;font-weight:700;color:var(--accent-green);">
+              ${s.level}/${s.maxLevel}
+            </div>
+            <div style="font-size:10px;color:var(--text-secondary);">
+              ${s.level < s.maxLevel ? skill.cost + ' SP' : 'MAX'}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  });
+  content += '</div>';
+  
+  // Special Path
+  content += '<div>';
+  content += '<div style="font-size:14px;font-weight:700;color:var(--accent-purple);margin-bottom:8px;">✨ Special Path</div>';
+  SKILLS.specialPath.forEach(skill => {
+    const s = GameState.skills[skill.id];
+    const canLevel = GameState.skillPoints >= skill.cost && s.level < s.maxLevel;
+    
+    content += `
+      <div onclick="${canLevel ? `levelUpSkill('${skill.id}', ${skill.cost})` : ''}"
+           style="background:var(--bg-dark);border:2px solid ${canLevel ? 'var(--accent-purple)' : 'var(--border)'};
+                  border-radius:6px;padding:8px;margin-bottom:6px;cursor:${canLevel ? 'pointer' : 'not-allowed'};
+                  opacity:${s.level >= s.maxLevel ? '0.7' : '1'};">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-weight:700;font-size:12px;">${skill.name}</div>
+            <div style="font-size:10px;color:var(--text-secondary);">${skill.desc}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:12px;font-weight:700;color:var(--accent-purple);">
+              ${s.level}/${s.maxLevel}
+            </div>
+            <div style="font-size:10px;color:var(--text-secondary);">
+              ${s.level < s.maxLevel ? skill.cost + ' SP' : 'MAX'}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  });
+  content += '</div>';
+  
+  openModal('🌟 Skill Tree', content, '<button class="modal-btn cancel" onclick="closeModal()">Close</button>');
+};
+
+const levelUpSkill = (skillId, cost) => {
+  const skill = GameState.skills[skillId];
+  
+  if (GameState.skillPoints >= cost && skill.level < skill.maxLevel) {
+    GameState.skillPoints -= cost;
+    skill.level++;
+    
+    // Recalculate
+    GameState.cpc = calculateCPC();
+    GameState.cps = calculateCPS();
+    GameState.luck = calculateLuck();
+    GameState.critChance = calculateCritChance();
+    GameState.critMultiplier = calculateCritMultiplier();
+    
+    updateDisplay();
+    openSkillPanel(); // Refresh
+    showNotification('Skill leveled up!');
+  }
+};
+
+// ========== MARKET SYSTEM ==========
+const updateMarketPrices = () => {
+  if (!GameState.market.unlocked) return;
+  
+  MARKET_STOCKS.forEach(stock => {
+    const marketStock = GameState.market.stocks[stock.id];
+    
+    // Random price change
+    const change = (Math.random() - 0.5) * 2 * stock.volatility;
+    marketStock.trend = change;
+    marketStock.price = Math.max(stock.basePrice * 0.1, marketStock.price * (1 + change));
+    
+    // Store history
+    marketStock.history.push(marketStock.price);
+    if (marketStock.history.length > 20) marketStock.history.shift();
+  });
+};
+
+const openMarketTrading = () => {
+  if (!GameState.market.unlocked) {
+    showNotification('Unlock Market Access in Reincarnate Shop!', 'error');
+    return;
+  }
+  
+  let content = `
+    <div style="margin-bottom:12px;">
+      <div style="text-align:center;">
+        <div style="font-size:20px;font-weight:700;color:var(--accent-gold);">${fmt(GameState.coins)} ¢</div>
+        <div style="font-size:11px;color:var(--text-secondary);">Available Cash</div>
+      </div>
+      <div style="margin-top:8px;text-align:center;">
+        <div style="font-size:14px;font-weight:700;color:${GameState.market.totalProfit >= 0 ? 'var(--accent-green)' : 'var(--accent-red)'};">
+          ${GameState.market.totalProfit >= 0 ? '+' : ''}${fmt(GameState.market.totalProfit)} ¢
+        </div>
+        <div style="font-size:10px;color:var(--text-secondary);">Total Profit/Loss</div>
+      </div>
+    </div>
+    <hr style="margin:12px 0;border-color:var(--border);">
+  `;
+  
+  MARKET_STOCKS.forEach(stock => {
+    const marketStock = GameState.market.stocks[stock.id];
+    const portfolio = GameState.market.portfolio[stock.id];
+    const trendColor = marketStock.trend > 0 ? 'var(--accent-green)' : marketStock.trend < 0 ? 'var(--accent-red)' : 'var(--text-secondary)';
+    const trendIcon = marketStock.trend > 0 ? '📈' : marketStock.trend < 0 ? '📉' : '➡️';
+    
+    content += `
+      <div style="background:var(--bg-dark);border:2px solid var(--accent-market);border-radius:6px;padding:10px;margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <div>
+            <div style="font-weight:700;font-size:12px;">${stock.name}</div>
+            <div style="font-size:10px;color:var(--text-secondary);">
+              Own: ${portfolio.shares} shares
+              ${portfolio.shares > 0 ? '@ ' + fmt(portfolio.avgPrice) + ' avg' : ''}
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:14px;font-weight:700;color:var(--accent-market);">
+              ${fmt(marketStock.price)} ¢
+            </div>
+            <div style="font-size:10px;color:${trendColor};">
+              ${trendIcon} ${(marketStock.trend * 100).toFixed(1)}%
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;gap:4px;">
+          <button onclick="buyStock('${stock.id}', 1)" class="modal-btn confirm" style="flex:1;padding:6px;font-size:11px;">
+            Buy 1
+          </button>
+          <button onclick="buyStock('${stock.id}', 10)" class="modal-btn confirm" style="flex:1;padding:6px;font-size:11px;">
+            Buy 10
+          </button>
+          <button onclick="sellStock('${stock.id}', 1)" class="modal-btn cancel" style="flex:1;padding:6px;font-size:11px;" ${portfolio.shares < 1 ? 'disabled' : ''}>
+            Sell 1
+          </button>
+          <button onclick="sellStock('${stock.id}', -1)" class="modal-btn cancel" style="flex:1;padding:6px;font-size:11px;" ${portfolio.shares === 0 ? 'disabled' : ''}>
+            Sell All
+          </button>
+        </div>
+      </div>
+    `;
+  });
+  
+  openModal('📈 Market Trading', content, '<button class="modal-btn cancel" onclick="closeModal()">Close</button>');
+};
+
+const buyStock = (stockId, amount) => {
+  const stock = GameState.market.stocks[stockId];
+  const totalCost = stock.price * amount;
+  
+  if (GameState.coins >= totalCost) {
+    GameState.coins -= totalCost;
+    
+    const portfolio = GameState.market.portfolio[stockId];
+    const totalShares = portfolio.shares + amount;
+    portfolio.avgPrice = ((portfolio.avgPrice * portfolio.shares) + (stock.price * amount)) / totalShares;
+    portfolio.shares = totalShares;
+    
+    GameState.market.trades++;
+    updateDisplay();
+    openMarketTrading(); // Refresh
+    showNotification(`Bought ${amount} shares of ${MARKET_STOCKS.find(s => s.id === stockId).name}!`);
+  } else {
+    showNotification('Not enough coins!', 'error');
+  }
+};
+
+const sellStock = (stockId, amount) => {
+  const stock = GameState.market.stocks[stockId];
+  const portfolio = GameState.market.portfolio[stockId];
+  
+  if (amount === -1) amount = portfolio.shares; // Sell all
+  
+  if (portfolio.shares >= amount) {
+    const revenue = stock.price * amount;
+    const costBasis = portfolio.avgPrice * amount;
+    const profit = revenue - costBasis;
+    
+    GameState.coins += revenue;
+    GameState.market.totalProfit += profit;
+    portfolio.shares -= amount;
+    
+    if (portfolio.shares === 0) portfolio.avgPrice = 0;
+    
+    GameState.market.trades++;
+    updateDisplay();
+    openMarketTrading(); // Refresh
+    showNotification(`Sold ${amount} shares! ${profit >= 0 ? 'Profit' : 'Loss'}: ${fmt(Math.abs(profit))} ¢`, profit >= 0 ? 'achievement' : 'error');
+  }
+};
+
+// ========== GAMBLING SYSTEM ==========
+const openGambling = () => {
+  if (!GameState.gambling.unlocked) {
+    showNotification('Unlock Gambling Hall in Reincarnate Shop!', 'error');
+    return;
+  }
+  
+  let content = `
+    <div style="text-align:center;margin-bottom:12px;">
+      <div style="font-size:32px;margin-bottom:8px;">🎰</div>
+      <div style="font-size:14px;color:var(--text-secondary);">
+        Streak: ${GameState.gambling.streak} (Best: ${GameState.gambling.highestStreak})
+      </div>
+      <div style="font-size:12px;color:var(--text-secondary);margin-top:4px;">
+        Won: ${fmt(GameState.gambling.totalWon)} | Lost: ${fmt(GameState.gambling.totalLost)}
+      </div>
+    </div>
+    <hr style="margin:12px 0;border-color:var(--border);">
+    <div style="margin-bottom:12px;">
+      <div style="font-size:12px;color:var(--text-secondary);margin-bottom:6px;">Bet Amount:</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;">
+        <button onclick="setGamblingBet(100)" class="modal-btn ${GameState.gambling.currentBet === 100 ? 'confirm' : 'cancel'}" style="padding:6px;font-size:11px;">100</button>
+        <button onclick="setGamblingBet(1000)" class="modal-btn ${GameState.gambling.currentBet === 1000 ? 'confirm' : 'cancel'}" style="padding:6px;font-size:11px;">1K</button>
+        <button onclick="setGamblingBet(10000)" class="modal-btn ${GameState.gambling.currentBet === 10000 ? 'confirm' : 'cancel'}" style="padding:6px;font-size:11px;">10K</button>
+        <button onclick="setGamblingBet(100000)" class="modal-btn ${GameState.gambling.currentBet === 100000 ? 'confirm' : 'cancel'}" style="padding:6px;font-size:11px;">100K</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;">
+      <button onclick="gamble('heads')" class="modal-btn confirm" style="flex:1;">
+        🪙 Heads
+      </button>
+      <button onclick="gamble('tails')" class="modal-btn cancel" style="flex:1;">
+        🪙 Tails
+      </button>
+    </div>
+  `;
+  
+  openModal('🎰 Gambling Hall', content, '<button class="modal-btn cancel" onclick="closeModal()">Close</button>');
+};
+
+const setGamblingBet = (amount) => {
+  GameState.gambling.currentBet = amount;
+  openGambling(); // Refresh
+};
+
+const gamble = (choice) => {
+  const bet = GameState.gambling.currentBet || 100;
+  
+  if (GameState.coins < bet) {
+    showNotification('Not enough coins to bet!', 'error');
+    return;
+  }
+  
+  const result = Math.random() < 0.5 ? 'heads' : 'tails';
+  const won = result === choice;
+  
+  if (won) {
+    const winAmount = bet * 2;
+    GameState.coins += winAmount;
+    GameState.gambling.totalWon += winAmount;
+    GameState.gambling.streak++;
+    if (GameState.gambling.streak > GameState.gambling.highestStreak) {
+      GameState.gambling.highestStreak = GameState.gambling.streak;
+    }
+    showNotification(`You won! +${fmt(winAmount)} ¢`, 'achievement');
+  } else {
+    GameState.coins -= bet;
+    GameState.gambling.totalLost += bet;
+    GameState.gambling.streak = 0;
+    showNotification(`You lost! -${fmt(bet)} ¢`, 'error');
+  }
+  
+  updateDisplay();
+  openGambling(); // Refresh
+};
+
+// ========== TIME BENDER ==========
+const openTimeBender = () => {
+  if (!GameState.timeBender.unlocked) {
+    showNotification('Unlock Time Bender in Reincarnate Shop!', 'error');
+    return;
+  }
+  
+  let content = `
+    <div style="text-align:center;margin-bottom:12px;">
+      <div style="font-size:14px;font-weight:700;margin-bottom:8px;">
+        Current Mode: ${GameState.timeBender.mode.toUpperCase()}
+      </div>
+      <div style="font-size:12px;color:var(--text-secondary);">
+        Speed: ${GameState.timeBender.speedMultiplier}x
+      </div>
+    </div>
+    <hr style="margin:12px 0;border-color:var(--border);">
+    <div style="display:flex;flex-direction:column;gap:6px;">
+      <button onclick="setTimeMode('slow', 0.5)" class="modal-btn ${GameState.timeBender.mode === 'slow' ? 'confirm' : 'cancel'}">
+        🐌 Slow Mode<br>
+        <span style="font-size:10px;">0.5x CPS, Full CPC</span>
+      </button>
+      <button onclick="setTimeMode('normal', 1)" class="modal-btn ${GameState.timeBender.mode === 'normal' ? 'confirm' : 'cancel'}">
+        ⏸️ Normal Mode<br>
+        <span style="font-size:10px;">1x Everything</span>
+      </button>
+      <button onclick="setTimeMode('fast', 3)" class="modal-btn ${GameState.timeBender.mode === 'fast' ? 'confirm' : 'cancel'}">
+        ⚡ Fast Mode<br>
+        <span style="font-size:10px;">3x CPS, 0.7x CPC</span>
+      </button>
+      <button onclick="setTimeMode('ultra', 5)" class="modal-btn ${GameState.timeBender.mode === 'ultra' ? 'confirm' : 'cancel'}">
+        🚀 Ultra Mode<br>
+        <span style="font-size:10px;">5x CPS, 0.5x CPC</span>
+      </button>
+    </div>
+  `;
+  
+  openModal('⏰ Time Bender', content, '<button class="modal-btn cancel" onclick="closeModal()">Close</button>');
+};
+
+const setTimeMode = (mode, speed) => {
+  GameState.timeBender.mode = mode;
+  GameState.timeBender.speedMultiplier = speed;
+  
+  GameState.cpc = calculateCPC();
+  GameState.cps = calculateCPS();
+  
+  updateDisplay();
+  closeModal();
+  showNotification(`Time mode set to ${mode.toUpperCase()}!`);
+};
+
+// ========== CHAOS ORB ==========
+const releaseChaos = () => {
+  if (!GameState.chaosOrb.unlocked || GameState.chaosOrb.charge < 100) {
+    showNotification('Chaos Orb not ready!', 'error');
+    return;
+  }
+  
+  GameState.chaosOrb.charge = 0;
+  GameState.chaosOrb.totalReleased++;
+  
+  // Random effect
+  const effects = [
+    { type: 'coins', value: GameState.totalCoins * 0.5, desc: '+50% of total coins earned!', positive: true },
+    { type: 'cps', multiplier: 5, duration: 60, desc: '5x CPS for 60 seconds!', positive: true },
+    { type: 'cpc', multiplier: 10, duration: 30, desc: '10x CPC for 30 seconds!', positive: true },
+    { type: 'gems', value: 25, desc: '+25 gems!', positive: true },
+    { type: 'curse', desc: 'Lost 20% of coins!', positive: false }
+  ];
+  
+  const effect = effects[Math.floor(Math.random() * effects.length)];
+  
+  if (effect.type === 'coins') {
+    GameState.coins += effect.value;
+    showNotification('💰 Chaos: ' + effect.desc, 'achievement');
+  } else if (effect.type === 'gems') {
+    GameState.gems += effect.value;
+    showNotification('💎 Chaos: ' + effect.desc, 'achievement');
+  } else if (effect.type === 'curse') {
+    GameState.coins *= 0.8;
+    showNotification('⚠️ Chaos: ' + effect.desc, 'error');
+  } else {
+    GameState.chaosOrb.activeEffects.push({
+      type: effect.type,
+      multiplier: effect.multiplier,
+      endTime: Date.now() + (effect.duration * 1000)
+    });
+    showNotification('🌀 Chaos: ' + effect.desc, 'achievement');
+  }
+  
+  updateDisplay();
+  if (GameState.activePanel === 'collection') renderCollectionPanel();
+};
+
+// ========== UI FUNCTIONS ==========
+const setMultiplier = (value) => {
+  GameState.buyMultiplier = value;
+  document.querySelectorAll('.mult-btn').forEach(btn => {
+    btn.classList.remove('active');
+    if (parseInt(btn.dataset.mult) === value) {
+      btn.classList.add('active');
+    }
+  });
+};
+
+const openPanel = (panelType) => {
+  const panel = document.getElementById('contentPanel');
+  const coinSection = document.getElementById('coinSection');
+  
+  if (GameState.activePanel === panelType) {
+    // Close panel
+    panel.classList.remove('open');
+    coinSection.classList.remove('panel-open');
+    GameState.activePanel = null;
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+    return;
+  }
+  
+  GameState.activePanel = panelType;
+  panel.classList.add('open');
+  coinSection.classList.add('panel-open');
+  
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.classList.remove('active');
+    if (btn.dataset.panel === panelType) {
+      btn.classList.add('active');
+    }
+  });
+  
+  switch (panelType) {
+    case 'progress':
+      renderProgressPanel();
+      break;
+    case 'collection':
+      renderCollectionPanel();
+      break;
+    case 'systems':
+      renderSystemsPanel();
+      break;
+    case 'skills':
+      renderSkillsPanel();
+      break;
+  }
+};
+
+const renderProgressPanel = () => {
+  const content = document.getElementById('contentArea');
+  
+  let html = '<div style="display:flex;flex-direction:column;gap:10px;">';
+  
+  // Buildings
+  html += '<div style="background:rgba(255,255,255,0.05);border-radius:8px;padding:10px;">';
+  html += '<div style="font-size:14px;font-weight:700;margin-bottom:8px;color:var(--accent-gold);">🏭 Production Buildings</div>';
+  
+  BUILDINGS.forEach(building => {
+    const bld = GameState.production[building.id];
+    const cost = calculateProductionCost(building.id);
+    const canAfford = GameState.coins >= cost;
+    
+    html += `
+      <div onclick="buyProduction('${building.id}')"
+           style="background:var(--bg-dark);border:2px solid ${canAfford ? 'var(--accent-gold)' : 'var(--border)'};
+                  border-radius:6px;padding:8px;margin-bottom:6px;cursor:pointer;transition:all 0.2s;"
+           onmouseover="this.style.transform='translateX(4px)'"
+           onmouseout="this.style.transform='translateX(0)'">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div style="flex:1;">
+            <div style="font-weight:700;font-size:12px;margin-bottom:1px;">${building.name}</div>
+            <div style="font-size:10px;color:var(--text-secondary);">
+              ${building.desc} | ${fmt(bld.baseCps * getMaterialBonus())}/s each
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:12px;font-weight:700;color:var(--accent-gold);">
+              ${fmt(cost)} ¢
+            </div>
+            <div style="font-size:10px;color:var(--text-secondary);">Own: ${bld.count}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  });
+  
+  html += '</div>';
+  
+  // Upgrades
+  html += '<div style="background:rgba(255,255,255,0.05);border-radius:8px;padding:10px;">';
+  html += '<div style="font-size:14px;font-weight:700;margin-bottom:8px;color:var(--accent-blue);">⚡ Upgrades</div>';
+  
+  const availableUpgrades = UPGRADES.filter(u => !GameState.upgrades[u.id]).slice(0, 10);
+  const purchasedUpgrades = UPGRADES.filter(u => GameState.upgrades[u.id]).slice(0, 5);
+  
+  [...purchasedUpgrades, ...availableUpgrades].forEach(upgrade => {
+    const owned = GameState.upgrades[upgrade.id];
+    const canAfford = GameState.coins >= upgrade.cost && !owned;
+    
+    html += `
+      <div onclick="${owned ? '' : `buyUpgrade('${upgrade.id}')`}"
+           style="background:${owned ? 'rgba(16,185,129,0.2)' : 'var(--bg-dark)'};
+                  border:2px solid ${owned ? 'var(--accent-green)' : canAfford ? 'var(--accent-blue)' : 'var(--border)'};
+                  border-radius:6px;padding:8px;margin-bottom:6px;cursor:${owned ? 'default' : 'pointer'};
+                  opacity:${owned ? '0.7' : '1'};transition:all 0.2s;"
+           onmouseover="if(!${owned}) this.style.transform='translateX(4px)'"
+           onmouseout="this.style.transform='translateX(0)'">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div style="flex:1;">
+            <div style="font-weight:700;font-size:12px;margin-bottom:1px;">
+              ${owned ? '✓ ' : ''}${upgrade.name}
+            </div>
+            <div style="font-size:10px;color:var(--text-secondary);">${upgrade.effect}</div>
+          </div>
+          <div style="font-size:12px;font-weight:700;color:${owned ? 'var(--accent-green)' : 'var(--accent-blue)'};">
+            ${owned ? 'OWNED' : fmt(upgrade.cost) + ' ¢'}
+          </div>
+        </div>
+      </div>
+    `;
+  });
+  
+  html += '</div>';
+  html += '</div>';
+  
+  content.innerHTML = html;
+};
+
+const renderCollectionPanel = () => {
+  const content = document.getElementById('contentArea');
+  
+  let html = '<div style="display:flex;flex-direction:column;gap:10px;">';
+  
+  // Materials
+  html += '<div style="background:rgba(255,255,255,0.05);border-radius:8px;padding:10px;">';
+  html += '<div style="font-size:14px;font-weight:700;margin-bottom:8px;color:var(--accent-gold);">💎 Materials</div>';
+  html += '<div style="font-size:10px;color:var(--text-secondary);margin-bottom:8px;">Materials boost all coin gains!</div>';
+  
+  for (let matName in GameState.materials) {
+    const mat = GameState.materials[matName];
+    const isCurrent = GameState.currentMaterial === matName;
+    
+    html += `
+      <div onclick="${mat.unlocked ? (isCurrent ? '' : `switchMaterial('${matName}')`) : `buyMaterial('${matName}')`}"
+           style="background:${isCurrent ? 'rgba(251,191,36,0.2)' : 'var(--bg-dark)'};
+                  border:2px solid ${isCurrent ? 'var(--accent-gold)' : mat.unlocked ? 'var(--accent-green)' : 'var(--border)'};
+                  border-radius:6px;padding:8px;margin-bottom:6px;cursor:${mat.unlocked ? (isCurrent ? 'default' : 'pointer') : 'pointer'};
+                  transition:all 0.2s;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div style="flex:1;">
+            <div style="font-weight:700;font-size:12px;">
+              ${isCurrent ? '★ ' : ''}${matName.toUpperCase()}
+            </div>
+            <div style="font-size:10px;color:var(--text-secondary);">Bonus: ${mat.bonus}x</div>
+          </div>
+          <div style="font-size:12px;font-weight:700;color:${mat.unlocked ? 'var(--accent-green)' : 'var(--accent-gold)'};">
+            ${mat.unlocked ? (isCurrent ? 'ACTIVE' : 'Switch') : fmt(mat.cost) + ' ¢'}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+  
+  html += '</div>';
+  
+  // Artifacts
+  html += '<div style="background:rgba(255,255,255,0.05);border-radius:8px;padding:10px;">';
+  html += '<div style="font-size:14px;font-weight:700;margin-bottom:8px;color:var(--accent-gem);">✨ Artifacts</div>';
+  html += '<div style="font-size:10px;color:var(--text-secondary);margin-bottom:8px;">Permanent across rebirths</div>';
+  
+  ARTIFACTS.forEach(artifact => {
+    const count = GameState.artifacts[artifact.id] || 0;
+    
+    html += `
+      <div style="background:var(--bg-dark);border:2px solid ${count > 0 ? artifact.color : 'var(--border)'};
+                  border-radius:6px;padding:8px;margin-bottom:6px;opacity:${count > 0 ? '1' : '0.5'};">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div style="flex:1;">
+            <div style="font-weight:700;font-size:12px;margin-bottom:1px;">${artifact.name}</div>
+            <div style="font-size:10px;color:var(--text-secondary);margin-bottom:2px;">${artifact.effect}</div>
+            <div style="font-size:9px;color:${artifact.color};">${artifact.rarity}</div>
+          </div>
+          <div style="font-size:16px;font-weight:700;color:${artifact.color};">×${count}</div>
+        </div>
+      </div>
+    `;
+  });
+  
+  html += '</div>';
+  
+  // Lootbox
+  html += '<div style="background:rgba(255,255,255,0.05);border-radius:8px;padding:10px;">';
+  html += '<button onclick="buyLootbox()" class="modal-btn confirm" style="width:100%;background:linear-gradient(135deg,var(--accent-gem),var(--accent-purple));font-size:13px;padding:12px;">🎁 Buy Lootbox (50 💎)</button>';
+  html += '</div>';
+  
+  html += '</div>';
+  
+  content.innerHTML = html;
+};
+
+const renderSystemsPanel = () => {
+  const content = document.getElementById('contentArea');
+  
+  let html = '<div style="display:flex;flex-direction:column;gap:10px;">';
+  
+  html += '<div style="background:rgba(255,255,255,0.05);border-radius:8px;padding:10px;">';
+  html += '<div style="font-size:14px;font-weight:700;margin-bottom:8px;color:var(--accent-market);">🎮 Advanced Systems</div>';
+  html += '<div style="font-size:10px;color:var(--text-secondary);margin-bottom:8px;">Unlock systems in the Reincarnate Shop!</div>';
+  
+  // Market
+  if (GameState.market.unlocked) {
+    html += `
+      <button onclick="openMarketTrading()" class="modal-btn confirm" style="width:100%;margin-bottom:6px;background:var(--accent-market);">
+        📈 Market Trading
+      </button>
+    `;
+  } else {
+    html += `
+      <div style="background:var(--bg-dark);border:2px solid var(--border);border-radius:6px;padding:10px;margin-bottom:6px;opacity:0.5;">
+        <div style="font-weight:700;margin-bottom:2px;">📈 Market Trading</div>
+        <div style="font-size:10px;color:var(--text-secondary);">Locked - Purchase in Reincarnate Shop</div>
+      </div>
+    `;
+  }
+  
+  // Gambling
+  if (GameState.gambling.unlocked) {
+    html += `
+      <button onclick="openGambling()" class="modal-btn confirm" style="width:100%;margin-bottom:6px;background:var(--accent-chaos);">
+        🎰 Gambling Hall
+      </button>
+    `;
+  } else {
+    html += `
+      <div style="background:var(--bg-dark);border:2px solid var(--border);border-radius:6px;padding:10px;margin-bottom:6px;opacity:0.5;">
+        <div style="font-weight:700;margin-bottom:2px;">🎰 Gambling Hall</div>
+        <div style="font-size:10px;color:var(--text-secondary);">Locked - Purchase in Reincarnate Shop</div>
+      </div>
+    `;
+  }
+  
+  // Time Bender
+  if (GameState.timeBender.unlocked) {
+    html += `
+      <button onclick="openTimeBender()" class="modal-btn confirm" style="width:100%;margin-bottom:6px;background:var(--accent-blue);">
+        ⏰ Time Bender (${GameState.timeBender.mode})
+      </button>
+    `;
+  } else {
+    html += `
+      <div style="background:var(--bg-dark);border:2px solid var(--border);border-radius:6px;padding:10px;margin-bottom:6px;opacity:0.5;">
+        <div style="font-weight:700;margin-bottom:2px;">⏰ Time Bender</div>
+        <div style="font-size:10px;color:var(--text-secondary);">Locked - Purchase in Reincarnate Shop</div>
+      </div>
+    `;
+  }
+  
+  // Chaos Orb
+  if (GameState.chaosOrb.unlocked) {
+    const canRelease = GameState.chaosOrb.charge >= 100;
+    html += `
+      <button onclick="releaseChaos()" class="modal-btn ${canRelease ? 'confirm' : 'cancel'}" 
+              style="width:100%;margin-bottom:6px;background:var(--accent-chaos);" ${!canRelease ? 'disabled' : ''}>
+        🌀 Release Chaos (${Math.floor(GameState.chaosOrb.charge)}%)
+      </button>
+    `;
+  } else {
+    html += `
+      <div style="background:var(--bg-dark);border:2px solid var(--border);border-radius:6px;padding:10px;margin-bottom:6px;opacity:0.5;">
+        <div style="font-weight:700;margin-bottom:2px;">🌀 Chaos Orb</div>
+        <div style="font-size:10px;color:var(--text-secondary);">Locked - Purchase in Reincarnate Shop</div>
+      </div>
+    `;
+  }
+  
+  html += '</div>';
+  
+  // Stats
+  html += '<div style="background:rgba(255,255,255,0.05);border-radius:8px;padding:10px;">';
+  html += '<div style="font-size:14px;font-weight:700;margin-bottom:8px;color:var(--accent-purple);">📊 Statistics</div>';
+  html += `
+    <div style="font-size:11px;line-height:1.6;">
+      Total Clicks: ${fmt(GameState.totalClicks)}<br>
+      Total Coins Earned: ${fmt(GameState.totalCoins)}<br>
+      Play Time: ${formatTime(GameState.playTime)}<br>
+      Market Trades: ${GameState.market.trades}<br>
+      Gambling Streak: ${GameState.gambling.highestStreak}<br>
+      Chaos Released: ${GameState.chaosOrb.totalReleased}
+    </div>
+  `;
+  html += '</div>';
+  
+  html += '</div>';
+  
+  content.innerHTML = html;
+};
+
+const renderSkillsPanel = () => {
+  const content = document.getElementById('contentArea');
+  
+  if (!GameState.reincarnateShop.skillSystem.owned) {
+    content.innerHTML = `
+      <div style="text-align:center;padding:40px 20px;">
+        <div style="font-size:48px;margin-bottom:12px;">🔒</div>
+        <div style="font-size:16px;font-weight:700;margin-bottom:8px;">Skills Locked</div>
+        <div style="font-size:12px;color:var(--text-secondary);margin-bottom:16px;">
+          Purchase the Skill System in the Reincarnate Shop to unlock!
+        </div>
+        <button onclick="openReincarnateShop()" class="modal-btn special" style="width:100%;">
+          ✨ Open Reincarnate Shop
+        </button>
+      </div>
+    `;
+    return;
+  }
+  
+  let html = '<div style="display:flex;flex-direction:column;gap:10px;">';
+  
+  html += `
+    <div style="text-align:center;background:rgba(255,255,255,0.05);border-radius:8px;padding:10px;">
+      <div style="font-size:24px;font-weight:700;color:var(--accent-gold);">${GameState.skillPoints}</div>
+      <div style="font-size:11px;color:var(--text-secondary);">Skill Points Available</div>
+      <div style="font-size:10px;color:var(--text-secondary);margin-top:4px;">
+        Earn 1 point per rebirth
+      </div>
+      <button onclick="openSkillPanel()" class="modal-btn confirm" style="width:100%;margin-top:8px;">
+        🌟 Open Skill Tree
+      </button>
+    </div>
+  `;
+  
+  // Show allocated skills
+  html += '<div style="background:rgba(255,255,255,0.05);border-radius:8px;padding:10px;">';
+  html += '<div style="font-size:14px;font-weight:700;margin-bottom:8px;color:var(--accent-purple);">📋 Active Skills</div>';
+  
+  let hasSkills = false;
+  for (let skillId in GameState.skills) {
+    const skill = GameState.skills[skillId];
+    if (skill.level > 0) {
+      hasSkills = true;
+      
+      // Find skill info
+      let skillInfo;
+      Object.values(SKILLS).forEach(path => {
+        const found = path.find(s => s.id === skillId);
+        if (found) skillInfo = found;
+      });
+      
+      if (skillInfo) {
+        html += `
+          <div style="background:var(--bg-dark);border:2px solid var(--accent-purple);border-radius:6px;padding:8px;margin-bottom:6px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <div style="font-weight:700;font-size:12px;">${skillInfo.name}</div>
+                <div style="font-size:10px;color:var(--text-secondary);">${skillInfo.desc}</div>
+              </div>
+              <div style="font-size:14px;font-weight:700;color:var(--accent-purple);">
+                Lv ${skill.level}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+  }
+  
+  if (!hasSkills) {
+    html += '<div style="text-align:center;padding:20px;color:var(--text-secondary);font-size:11px;">No skills learned yet</div>';
+  }
+  
+  html += '</div>';
+  html += '</div>';
+  
+  content.innerHTML = html;
+};
+
+const openModal = (title, content, actions) => {
+  document.getElementById('modalTitle').innerHTML = title;
+  document.getElementById('modalContent').innerHTML = content;
+  document.getElementById('modalActions').innerHTML = actions || '';
+  document.getElementById('modalOverlay').classList.add('show');
+};
+
+const closeModal = () => {
+  document.getElementById('modalOverlay').classList.remove('show');
+};
+
+const openSettings = () => {
+  let content = `
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <div style="padding:10px;background:var(--bg-dark);border-radius:6px;display:flex;justify-content:space-between;">
+        <span>Light Mode</span>
+        <button onclick="toggleLightMode()" 
+                style="padding:6px 12px;background:${GameState.lightMode ? 'var(--accent-green)' : 'var(--accent-red)'};
+                       border:none;border-radius:4px;color:white;cursor:pointer;font-size:11px;font-weight:600;">
+          ${GameState.lightMode ? 'ON' : 'OFF'}
+        </button>
+      </div>
+      <div style="padding:10px;background:var(--bg-dark);border-radius:6px;display:flex;justify-content:space-between;">
+        <span>Show FPS</span>
+        <button onclick="toggleFPS()" 
+                style="padding:6px 12px;background:${GameState.showFPS ? 'var(--accent-green)' : 'var(--accent-red)'};
+                       border:none;border-radius:4px;color:white;cursor:pointer;font-size:11px;font-weight:600;">
+          ${GameState.showFPS ? 'ON' : 'OFF'}
+        </button>
+      </div>
+      <div style="padding:10px;background:var(--bg-dark);border-radius:6px;display:flex;justify-content:space-between;">
+        <span>Sound</span>
+        <button onclick="toggleSound()" 
+                style="padding:6px 12px;background:${GameState.soundEnabled ? 'var(--accent-green)' : 'var(--accent-red)'};
+                       border:none;border-radius:4px;color:white;cursor:pointer;font-size:11px;font-weight:600;">
+          ${GameState.soundEnabled ? 'ON' : 'OFF'}
+        </button>
+      </div>
+      <div style="padding:10px;background:var(--bg-dark);border-radius:6px;display:flex;justify-content:space-between;">
+        <span>Auto-Save</span>
+        <button onclick="toggleAutoSave()" 
+                style="padding:6px 12px;background:${GameState.autoSaveEnabled ? 'var(--accent-green)' : 'var(--accent-red)'};
+                       border:none;border-radius:4px;color:white;cursor:pointer;font-size:11px;font-weight:600;">
+          ${GameState.autoSaveEnabled ? 'ON' : 'OFF'}
+        </button>
+      </div>
+      <div style="padding:10px;background:var(--bg-dark);border-radius:6px;display:flex;justify-content:space-between;">
+        <span>Notifications</span>
+        <button onclick="toggleNotifications()" 
+                style="padding:6px 12px;background:${GameState.notificationsEnabled ? 'var(--accent-green)' : 'var(--accent-red)'};
+                       border:none;border-radius:4px;color:white;cursor:pointer;font-size:11px;font-weight:600;">
+          ${GameState.notificationsEnabled ? 'ON' : 'OFF'}
+        </button>
+      </div>
+      <hr style="margin:8px 0;border-color:var(--border);">
+      <div style="padding:8px;background:var(--bg-dark);border-radius:6px;font-size:11px;">
+        <div>Session: ${formatTime(GameState.playTime)}</div>
+        <div style="margin-top:4px;">Last Save: ${formatTime((Date.now() - GameState.lastSave) / 1000)} ago</div>
+      </div>
+    </div>
+  `;
+  
+  let actions = `
+    <button class="modal-btn confirm" onclick="saveGame();showNotification('Game saved!');closeModal();">
+      💾 Save Game
+    </button>
+    ${GameState.reincarnations > 0 ? 
+      '<button class="modal-btn special" onclick="closeModal();openReincarnateShop();">✨ Reincarnate Shop</button>' : 
+      ''}
+    <button class="modal-btn cancel" onclick="resetGame()">🔄 Reset Game</button>
+  `;
+  
+  openModal('⚙️ Settings', content, actions);
+};
+
+const toggleSound = () => {
+  GameState.soundEnabled = !GameState.soundEnabled;
+  openSettings();
+};
+
+const toggleAutoSave = () => {
+  GameState.autoSaveEnabled = !GameState.autoSaveEnabled;
+  openSettings();
+};
+
+const toggleNotifications = () => {
+  GameState.notificationsEnabled = !GameState.notificationsEnabled;
+  openSettings();
+};
+
+const toggleLightMode = () => {
+  GameState.lightMode = !GameState.lightMode;
+  document.body.classList.toggle('light-mode', GameState.lightMode);
+  openSettings();
+};
+
+const toggleFPS = () => {
+  GameState.showFPS = !GameState.showFPS;
+  const fpsCounter = document.getElementById('fpsCounter');
+  fpsCounter.classList.toggle('show', GameState.showFPS);
+  openSettings();
+};
+
+const showNotification = (message, type = 'info') => {
+  if (!GameState.notificationsEnabled) return;
+  
+  const notif = document.createElement('div');
+  notif.textContent = message;
+  notif.style.cssText = `
+    position: fixed;
+    top: 70px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: ${type === 'error' ? 'var(--accent-red)' : type === 'achievement' ? 'var(--accent-gold)' : 'var(--accent-blue)'};
+    color: ${type === 'achievement' ? 'var(--bg-dark)' : 'white'};
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 12px;
+    z-index: 2000;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    animation: slideDown 0.3s ease-out;
+    max-width: 90%;
+    text-align: center;
+  `;
+  
+  document.body.appendChild(notif);
+  
+  setTimeout(() => {
+    notif.style.animation = 'slideUp 0.3s ease-out';
+    setTimeout(() => notif.remove(), 300);
+  }, 2500);
+};
+
+const updateDisplay = () => {
+  document.getElementById('coinDisplay').textContent = fmt(GameState.coins);
+  document.getElementById('cpcDisplay').textContent = fmt(GameState.cpc);
+  document.getElementById('cpsDisplay').textContent = fmt(GameState.cps);
+  document.getElementById('gemDisplay').textContent = GameState.gems;
+  document.getElementById('rebirthDisplay').textContent = GameState.rebirths;
+  document.getElementById('reincDisplay').textContent = GameState.reincarnations;
+  document.getElementById('luckDisplay').textContent = GameState.luck + '%';
+  document.getElementById('materialDisplay').textContent = 
+    GameState.currentMaterial.charAt(0).toUpperCase() + GameState.currentMaterial.slice(1);
+};
+
+// ========== SAVE/LOAD ==========
+const saveGame = () => {
+  try {
+    GameState.lastSave = Date.now();
+    localStorage.setItem('coinClipperUltimate_v2', JSON.stringify(GameState));
+  } catch (e) {
+    console.error('Save failed:', e);
+    showNotification('Failed to save game!', 'error');
+  }
+};
+
+const loadGame = () => {
+  try {
+    const saved = localStorage.getItem('coinClipperUltimate_v2');
+    if (saved) {
+      const loaded = JSON.parse(saved);
+      Object.assign(GameState, loaded);
+      return true;
+    }
+  } catch (e) {
+    console.error('Load failed:', e);
+  }
+  return false;
+};
+
+const resetGame = () => {
+  if (confirm('⚠️ Are you sure? This will delete ALL progress!')) {
+    localStorage.removeItem('coinClipperUltimate_v2');
+    location.reload();
+  }
+};
+
+// ========== GAME LOOP ==========
+let lastTick = Date.now();
+let autoSaveTimer = 0;
+let marketUpdateTimer = 0;
+let fpsFrames = [];
+let lastFpsUpdate = Date.now();
+
+const gameLoop = () => {
+  const now = Date.now();
+  const delta = (now - lastTick) / 1000;
+  lastTick = now;
+  
+  // FPS calculation
+  fpsFrames.push(now);
+  fpsFrames = fpsFrames.filter(t => now - t < 1000);
+  if (now - lastFpsUpdate > 500 && GameState.showFPS) {
+    document.getElementById('fpsCounter').textContent = `FPS: ${fpsFrames.length}`;
+    lastFpsUpdate = now;
+  }
+  
+  // Production
+  if (GameState.cps > 0) {
+    GameState.coins += GameState.cps * delta;
+    GameState.totalCoins += GameState.cps * delta;
+  }
+  
+  // Track peak coins
+  if (GameState.coins > GameState.peakCoins) {
+    GameState.peakCoins = GameState.coins;
+  }
+  
+  // Auto-save
+  if (GameState.autoSaveEnabled) {
+    autoSaveTimer += delta;
+    if (autoSaveTimer >= 30) {
+      saveGame();
+      autoSaveTimer = 0;
+    }
+  }
+  
+  // Market updates
+  if (GameState.market.unlocked) {
+    marketUpdateTimer += delta;
+    if (marketUpdateTimer >= 5) {
+      updateMarketPrices();
+      marketUpdateTimer = 0;
+    }
+  }
+  
+  // Chaos orb passive charge
+  if (GameState.chaosOrb.unlocked && GameState.chaosOrb.charge < 100) {
+    const chargeRate = GameState.artifacts.chaosEssence > 0 ? 0.05 : 0.02;
+    GameState.chaosOrb.charge = Math.min(100, GameState.chaosOrb.charge + (chargeRate * delta));
+  }
+  
+  // Clear expired chaos effects
+  GameState.chaosOrb.activeEffects = GameState.chaosOrb.activeEffects.filter(e => e.endTime > now);
+  
+  GameState.playTime += delta;
+  updateDisplay();
+  
+  requestAnimationFrame(gameLoop);
+};
+
+// ========== INITIALIZATION ==========
+const initGame = () => {
+  console.log('🎮 Initializing Coin Clipper Ultimate...');
+  
+  const loaded = loadGame();
+  
+  if (!loaded) {
+    showNotification('Welcome to Coin Clipper Ultimate! 🪙');
+  }
+  
+  // Apply saved settings
+  if (GameState.lightMode) {
+    document.body.classList.add('light-mode');
+  }
+  
+  if (GameState.showFPS) {
+    document.getElementById('fpsCounter').classList.add('show');
+  }
+  
+  // Calculate initial stats
+  GameState.cpc = calculateCPC();
+  GameState.cps = calculateCPS();
+  GameState.luck = calculateLuck();
+  GameState.critChance = calculateCritChance();
+  GameState.critMultiplier = calculateCritMultiplier();
+  
+  updateCoinVisual();
+  updateDisplay();
+  
+  // Start game loop
+  requestAnimationFrame(gameLoop);
+  
+  console.log('✅ Game initialized!');
+};
+
+// Start the game
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initGame);
+} else {
+  initGame();
+}
+</script>
+</body>
+</html>
